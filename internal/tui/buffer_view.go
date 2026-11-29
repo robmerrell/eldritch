@@ -45,8 +45,40 @@ func (b *BufferView) View() tea.View {
 	return tea.NewView(layout)
 }
 
+// headerlines should render as:
+// 1 | filename.go (Mode)        1 sel      128|
+// win     file                 selections  lines
 func (b *BufferView) renderHeaderline() tea.View {
-	return tea.NewView("headerline")
+	barStyle := lipgloss.NewStyle().
+		Foreground(b.settings.Theme.HeaderlineFg).
+		Background(b.settings.Theme.HeaderlineBg)
+
+	// set a specific width for the win num because we won't have more than 1 digit
+	winNum := lipgloss.NewStyle().
+		Inherit(barStyle).
+		Foreground(b.settings.Theme.HeaderlineWinNumFg).
+		Background(b.settings.Theme.HeaderlineWinNumBg).
+		Padding(0, 2).
+		Width(5).
+		Render("1")
+
+	selCount := lipgloss.NewStyle().
+		Inherit(barStyle).
+		Padding(0, 2).
+		Render("1 sel")
+
+	lineCount := lipgloss.NewStyle().
+		Inherit(barStyle).
+		Render("145")
+
+	name := lipgloss.NewStyle().
+		Inherit(barStyle).
+		Padding(0, 2).
+		Width(b.width - lipgloss.Width(winNum) - lipgloss.Width(selCount) - lipgloss.Width(lineCount)).
+		Render("tui/buffer_view.go (Go)")
+
+	content := lipgloss.JoinHorizontal(lipgloss.Top, winNum, name, selCount, lineCount)
+	return tea.NewView(content)
 }
 
 func (b *BufferView) renderGutter() tea.View {
