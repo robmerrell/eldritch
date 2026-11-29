@@ -7,12 +7,15 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/robmerrell/eldritch/internal/buffer"
 	"github.com/robmerrell/eldritch/internal/messages"
+	"github.com/robmerrell/eldritch/internal/settings"
 )
 
 // BufferView is our visual interface into a buffer. All interactions on a buffer must go
 // through a BufferView. BufferViews are also responsible for maintaining a list of active
 // selections on a buffer. Multiple BufferViews can all point at the same buffer.
 type BufferView struct {
+	settings *settings.Settings
+
 	buffer *buffer.Buffer
 
 	width  int
@@ -60,8 +63,9 @@ func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return b, nil
 }
 
-func NewBufferView(buffer *buffer.Buffer) *BufferView {
+func NewBufferView(buffer *buffer.Buffer, appSettings *settings.Settings) *BufferView {
 	return &BufferView{
-		buffer: buffer,
+		buffer:   buffer,
+		settings: appSettings,
 	}
 }

@@ -7,9 +7,13 @@ import (
 	"github.com/davecgh/go-spew/spew"
 	"github.com/robmerrell/eldritch/internal/buffer"
 	"github.com/robmerrell/eldritch/internal/messages"
+	"github.com/robmerrell/eldritch/internal/settings"
+	"github.com/robmerrell/eldritch/internal/themes"
 )
 
 type rootModel struct {
+	settings *settings.Settings
+
 	// screen sizes
 	screenWidth  int
 	screenHeight int
@@ -72,8 +76,14 @@ func InitApp(fileName *string) (*rootModel, error) {
 		}
 	}
 
+	appSettings := &settings.Settings{
+		// default to the Bloodborne theme
+		Theme: themes.Bloodborne(),
+	}
+
 	return &rootModel{
 		buffers:       []*buffer.Buffer{startBuffer},
-		editContainer: NewEditContainer(startBuffer),
+		editContainer: NewEditContainer(startBuffer, appSettings),
+		settings:      appSettings,
 	}, nil
 }
