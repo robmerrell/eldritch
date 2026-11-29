@@ -9,7 +9,7 @@ import (
 )
 
 func main() {
-	fileName := "./main.go"
+	fileName := "./README.md"
 	eldApp, err := tui.InitApp(&fileName)
 	if err != nil {
 		fmt.Println("fatal:", err)

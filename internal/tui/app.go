@@ -64,6 +64,7 @@ func InitApp(fileName *string) (*rootModel, error) {
 
 	if fileName == nil {
 		startBuffer = buffer.NewBuffer()
+		startBuffer.AssignName("scratch")
 	} else {
 		startBuffer, err = buffer.NewBufferWithFile(*fileName)
 		if err != nil {

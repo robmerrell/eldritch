@@ -82,3 +82,16 @@ func (b *Buffer) LoadFile(filePath string) error {
 	b.contents = NewPieceTree(bytes)
 	return nil
 }
+
+// ContentsForSize returns all of the contents for the given width and height starting
+// at a line.
+func (b *Buffer) ContentsForSize(startLine, width, height int) ([]byte, error) {
+	start, err := b.contents.CoordsToOffset(Coords{Line: startLine, Col: 1})
+	if err != nil {
+		return nil, err
+	}
+
+	end := start + (width * height)
+
+	return b.contents.BoundedContents(start, end)
+}

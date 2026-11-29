@@ -3,6 +3,7 @@ package tui
 import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/robmerrell/eldritch/internal/buffer"
+	"github.com/robmerrell/eldritch/internal/messages"
 )
 
 // BufferView is our visual interface into a buffer. All interactions on a buffer must go
@@ -10,6 +11,9 @@ import (
 // selections on a buffer. Multiple BufferViews can all point at the same buffer.
 type BufferView struct {
 	buffer *buffer.Buffer
+
+	width  int
+	height int
 }
 
 func (b *BufferView) Init() tea.Cmd {
@@ -17,10 +21,21 @@ func (b *BufferView) Init() tea.Cmd {
 }
 
 func (b *BufferView) View() tea.View {
-	return tea.NewView("Buffer View Content")
+	contents, err := b.buffer.ContentsForSize(1, b.width, b.height)
+	if err != nil {
+		return tea.NewView(err.Error())
+	}
+
+	return tea.NewView(string(contents))
 }
 
 func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case messages.UpdateSizeMsg:
+		b.width = msg.Width
+		b.height = msg.Height
+	}
+
 	return b, nil
 }
 

@@ -33,6 +33,7 @@ func (e *EditContainer) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case messages.UpdateSizeMsg:
 		e.width = msg.Width
 		e.height = msg.Height
+		e.content.Update(msg)
 	}
 
 	return e, nil
