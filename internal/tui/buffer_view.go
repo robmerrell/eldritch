@@ -1,7 +1,10 @@
 package tui
 
 import (
+	"fmt"
+
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/robmerrell/eldritch/internal/buffer"
 	"github.com/robmerrell/eldritch/internal/messages"
 )
@@ -23,10 +26,28 @@ func (b *BufferView) Init() tea.Cmd {
 func (b *BufferView) View() tea.View {
 	contents, err := b.buffer.ContentsForSize(1, b.width, b.height)
 	if err != nil {
-		return tea.NewView(err.Error())
+		return tea.NewView(fmt.Sprintf("Render error: %s", err.Error()))
 	}
 
-	return tea.NewView(string(contents))
+	layout := lipgloss.JoinVertical(
+		lipgloss.Left,
+		b.renderHeaderline().Content,
+		lipgloss.JoinHorizontal(
+			lipgloss.Top,
+			b.renderGutter().Content,
+			string(contents),
+		),
+	)
+
+	return tea.NewView(layout)
+}
+
+func (b *BufferView) renderHeaderline() tea.View {
+	return tea.NewView("headerline")
+}
+
+func (b *BufferView) renderGutter() tea.View {
+	return tea.NewView("G")
 }
 
 func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
