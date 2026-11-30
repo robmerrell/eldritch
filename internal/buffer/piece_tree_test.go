@@ -682,3 +682,8 @@ func FuzzEdits(f *testing.F) {
 		assertValid(t, p)
 	})
 }
+
+func TestCountNewlines(t *testing.T) {
+	p := pieceTreeFixture()
+	assert.Equal(t, 7, p.CountNewlines())
+}

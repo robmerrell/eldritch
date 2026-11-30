@@ -95,3 +95,8 @@ func (b *Buffer) ContentsForSize(startLine, width, height int) ([]byte, error) {
 
 	return b.contents.BoundedContents(start, end)
 }
+
+// CountNewlines counts the number of newlines in the buffer contents.
+func (b *Buffer) CountNewlines() int {
+	return b.contents.CountNewlines()
+}

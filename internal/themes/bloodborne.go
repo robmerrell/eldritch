@@ -19,5 +19,7 @@ func Bloodborne() *Theme {
 		HeaderlineFg:       lipgloss.Color("#c0caf5"),
 		HeaderlineWinNumBg: lipgloss.Color("#181b29"),
 		HeaderlineWinNumFg: lipgloss.Color("#c0caf5"),
+
+		GutterBg: lipgloss.Color("#24283b"),
 	}
 }

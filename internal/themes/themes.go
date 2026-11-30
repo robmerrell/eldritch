@@ -15,4 +15,6 @@ type Theme struct {
 	HeaderlineFg       color.Color
 	HeaderlineWinNumBg color.Color
 	HeaderlineWinNumFg color.Color
+
+	GutterBg color.Color
 }

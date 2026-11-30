@@ -763,3 +763,13 @@ func (p *PieceTree) balanceHeap(node *node) {
 		}
 	}
 }
+
+// CountNewlines traverses the right spine and counts all newlines.
+func (p *PieceTree) CountNewlines() int {
+	count := 0
+	for current := p.root; current != nil; current = current.right {
+		count += current.leftSubtreeNewlineCount + current.newlineCount
+	}
+
+	return count
+}
