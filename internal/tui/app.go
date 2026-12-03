@@ -29,6 +29,12 @@ func (m *rootModel) Init() tea.Cmd {
 	return nil
 }
 
+func (m *rootModel) Close() {
+	for _, b := range m.buffers {
+		b.Close()
+	}
+}
+
 func (m *rootModel) View() tea.View {
 	view := tea.NewView(m.editContainer.View().Content)
 	view.AltScreen = true

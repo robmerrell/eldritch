@@ -9,12 +9,14 @@ import (
 )
 
 func main() {
-	fileName := "./README.md"
+	fileName := "./main.go"
 	eldApp, err := tui.InitApp(&fileName)
 	if err != nil {
 		fmt.Println("fatal:", err)
 		os.Exit(1)
 	}
+
+	defer eldApp.Close()
 
 	p := tea.NewProgram(eldApp)
 

@@ -25,6 +25,8 @@ package buffer
 import (
 	"errors"
 	"os"
+
+	"github.com/robmerrell/eldritch/internal/syntax"
 )
 
 // errors
@@ -38,6 +40,9 @@ type Coords struct {
 // Buffer is the backing structure for an editable document.
 type Buffer struct {
 	contents *PieceTree
+
+	// syntax highlight handling for the buffer
+	parser *syntax.Parser
 
 	// the file backing the buffer, if backed by a file.
 	backingFile *string
@@ -66,6 +71,13 @@ func NewBufferWithFile(filePath string) (*Buffer, error) {
 	return buffer, err
 }
 
+// Must be called for CGO bits to clean themselves up.
+func (b *Buffer) Close() {
+	if b.parser != nil {
+		b.parser.Close()
+	}
+}
+
 // AssignName gives the buffer a name
 func (b *Buffer) AssignName(name string) {
 	b.name = &name
@@ -80,7 +92,25 @@ func (b *Buffer) LoadFile(filePath string) error {
 
 	b.backingFile = &filePath
 	b.contents = NewPieceTree(bytes)
+
+	filetype := "go"
+	return b.SetSyntax(filetype)
+}
+
+// SetSyntax sets and initializes syntax for the given filetype.
+func (b *Buffer) SetSyntax(filetype string) error {
+	contents, err := b.contents.Contents()
+	if err != nil {
+		return err
+	}
+
+	b.parser = syntax.NewParser(contents, filetype)
 	return nil
+}
+
+// Contents returns all contents for a buffer.
+func (b *Buffer) Contents() ([]byte, error) {
+	return b.contents.Contents()
 }
 
 // ContentsForSize returns all of the contents for the given width and height starting

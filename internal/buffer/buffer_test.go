@@ -14,6 +14,7 @@ func TestBufferWithBadFile(t *testing.T) {
 func TestBufferWithFile(t *testing.T) {
 	buffer, err := NewBufferWithFile("testdata/file.txt")
 	assert.Nil(t, err)
+	defer buffer.Close()
 
 	contents, err := buffer.contents.Contents()
 	assert.NoError(t, err)
@@ -25,6 +26,7 @@ func TestBufferWithFile(t *testing.T) {
 func TestContentsForSize(t *testing.T) {
 	buffer, err := NewBufferWithFile("testdata/file.txt")
 	assert.Nil(t, err)
+	defer buffer.Close()
 
 	contents, err := buffer.ContentsForSize(1, 100, 100)
 	assert.NoError(t, err)
