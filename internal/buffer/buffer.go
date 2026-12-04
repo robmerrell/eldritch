@@ -104,7 +104,13 @@ func (b *Buffer) SetSyntax(filetype string) error {
 		return err
 	}
 
-	b.parser = syntax.NewParser(contents, filetype)
+	syntaxParser, err := syntax.NewParser(contents, filetype)
+	if err != nil {
+		return err
+	}
+
+	b.parser = syntaxParser
+
 	return nil
 }
 
