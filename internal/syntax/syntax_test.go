@@ -31,7 +31,7 @@ func TestHighlights(t *testing.T) {
 	p, err := NewParser([]byte(testCode), "go")
 	assert.NoError(t, err)
 
-	spans := p.Highlights(0, uint(len(testCode)))
+	spans := p.highlights(0, uint(len(testCode)))
 	expected := []Span{
 		{Start: 0, End: 7, Capture: "keyword.control.import"},
 		{Start: 8, End: 12, Capture: "namespace"},
@@ -54,4 +54,37 @@ func TestHighlights(t *testing.T) {
 		{Start: 71, End: 72, Capture: "punctuation.bracket"},
 	}
 	assert.Equal(t, expected, spans)
+}
+
+func TestSyntaxCaptures(t *testing.T) {
+	testCode := "package a; var b = 1"
+
+	p, err := NewParser([]byte(testCode), "go")
+	assert.NoError(t, err)
+
+	captures := p.SyntaxCaptures(0, uint(len(testCode)))
+
+	expected := []string{
+		"keyword.control.import",
+		"keyword.control.import",
+		"keyword.control.import",
+		"keyword.control.import",
+		"keyword.control.import",
+		"keyword.control.import",
+		"keyword.control.import",
+		"",
+		"namespace",
+		"punctuation.delimiter",
+		"",
+		"keyword.storage.type",
+		"keyword.storage.type",
+		"keyword.storage.type",
+		"",
+		"variable",
+		"",
+		"operator",
+		"",
+		"constant.numeric.integer",
+	}
+	assert.Equal(t, expected, captures)
 }

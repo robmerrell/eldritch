@@ -74,7 +74,7 @@ type winningCapture struct {
 }
 
 // Highlights returns all highlight captures for the given range.
-func (p *Parser) Highlights(start, end uint) []Span {
+func (p *Parser) highlights(start, end uint) []Span {
 	queryCursor := tree_sitter.NewQueryCursor()
 	defer queryCursor.Close()
 	queryCursor.SetByteRange(start, end)
@@ -119,4 +119,24 @@ func (p *Parser) Highlights(start, end uint) []Span {
 	})
 
 	return spans
+}
+
+// SyntaxCaptures returns the highlight captures for each byte between start and end.
+// This should make rendering pretty simple because we can just iterate and only
+// switch styles when the current doesn't match the previous.
+//
+// This will also return "" for bytes that don't have any matches.
+func (p *Parser) SyntaxCaptures(start, end uint) []string {
+	captures := make([]string, end-start)
+
+	for _, span := range p.highlights(start, end) {
+		from := max(span.Start, start)
+		to := min(span.End, end)
+
+		for offset := from; offset < to; offset++ {
+			captures[offset-start] = span.Capture
+		}
+	}
+
+	return captures
 }
