@@ -119,9 +119,39 @@ func (b *Buffer) Contents() ([]byte, error) {
 	return b.contents.Contents()
 }
 
+// Viewport represents a section of a buffer contents that has both contents
+// and the syntax highlighting markers included.
+type Viewport struct {
+	Contents []byte
+	Captures []string
+}
+
+// ContentViewport gets the viewport starting at the offset and the display is
+// widthxheight
+func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error) {
+	start, err := b.contents.CoordsToOffset(Coords{Line: startLine, Col: 1})
+	if err != nil {
+		return nil, err
+	}
+
+	end := start + (width * height)
+
+	contents, err := b.contents.BoundedContents(start, end)
+	if err != nil {
+		return nil, err
+	}
+
+	captures := b.parser.SyntaxCaptures(uint(start), uint(end))
+
+	return &Viewport{
+		Contents: contents,
+		Captures: captures,
+	}, nil
+}
+
 // ContentsForSize returns all of the contents for the given width and height starting
 // at a line.
-func (b *Buffer) ContentsForSize(startLine, width, height int) ([]byte, error) {
+func (b *Buffer) contentsForSize(startLine, width, height int) ([]byte, error) {
 	start, err := b.contents.CoordsToOffset(Coords{Line: startLine, Col: 1})
 	if err != nil {
 		return nil, err

@@ -1,14 +1,11 @@
 package tui
 
 import (
-	"bytes"
 	"fmt"
 	"strconv"
-	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
-	"github.com/rivo/uniseg"
 	"github.com/robmerrell/eldritch/internal/buffer"
 	"github.com/robmerrell/eldritch/internal/messages"
 	"github.com/robmerrell/eldritch/internal/settings"
@@ -35,7 +32,7 @@ func (b *BufferView) Init() tea.Cmd {
 func (b *BufferView) View() tea.View {
 	startLine := 1
 
-	contents, err := b.buffer.ContentsForSize(startLine, b.width, b.height)
+	viewport, err := b.buffer.ContentViewport(startLine, b.width, b.height)
 	if err != nil {
 		// TODO: I need to do something better here...
 		return tea.NewView(fmt.Sprintf("Render error: %s", err.Error()))
@@ -44,7 +41,7 @@ func (b *BufferView) View() tea.View {
 	layout := lipgloss.JoinVertical(
 		lipgloss.Left,
 		b.renderHeaderline().Content,
-		b.renderContents(contents, startLine).Content,
+		b.renderContents(viewport, startLine).Content,
 	)
 
 	return tea.NewView(layout)
@@ -83,63 +80,157 @@ func (b *BufferView) renderHeaderline() tea.View {
 	return tea.NewView(content)
 }
 
-func (b *BufferView) renderContents(contents []byte, startLine int) tea.View {
-	defaultStyle := lipgloss.NewStyle().
-		Foreground(b.settings.Theme.Fg).
-		Background(b.settings.Theme.Bg)
+func (b *BufferView) renderContents(viewport *buffer.Viewport, startLine int) tea.View {
+	/*
+		defaultStyle := lipgloss.NewStyle().
+			Foreground(b.settings.Theme.Fg).
+			Background(b.settings.Theme.Bg)
 
-	gutterStyle := lipgloss.NewStyle().
-		Inherit(defaultStyle).
-		Background(b.settings.Theme.GutterBg).
-		Width(b.cachedGutterWidth).
-		AlignHorizontal(lipgloss.Right)
+		gutterStyle := lipgloss.NewStyle().
+			Inherit(defaultStyle).
+			Background(b.settings.Theme.GutterBg).
+			Width(b.cachedGutterWidth).
+			AlignHorizontal(lipgloss.Right)
 
-	var output strings.Builder
+		var output strings.Builder
 
-	lineNum := startLine
-	for lineBytes := range bytes.Lines(contents) {
-		var lineOutput strings.Builder
+		// count and capture
+		prevCapture := "start"
+		byteIndex := 0
 
-		// iterate the chars
-		wrappedCharCounter := 0
-		state := -1
-		for len(lineBytes) > 0 {
-			wrappedCharCounter++
-			var char []byte
-			char, lineBytes, _, state = uniseg.FirstGraphemeCluster(lineBytes, state)
+		lineNum := startLine
+		for lineBytes := range bytes.Lines(viewport.Contents) {
+			var lineOutput strings.Builder
 
-			// Write a space for newlines so that we can select them
-			if char[0] == '\n' {
-				lineOutput.WriteByte(' ')
-			} else {
-				lineOutput.Write(char)
+			// iterate the chars
+			wrappedCharCounter := 0
+			state := -1
+			for len(lineBytes) > 0 {
+				wrappedCharCounter++
+				var char []byte
+				char, lineBytes, _, state = uniseg.FirstGraphemeCluster(lineBytes, state)
+
+				// Write a space for newlines so that we can select them
+				if char[0] == '\n' {
+					lineOutput.WriteByte(' ')
+				} else {
+					// get the current capture for the char
+					capture := viewport.Captures[byteIndex]
+					if capture != prevCapture {
+						style := lipgloss.NewStyle().
+							Foreground(b.settings.Theme.CaptureColor(capture)).
+							Background(b.settings.Theme.Bg).Render(string(char))
+
+						lineOutput.WriteString(style)
+						prevCapture = capture
+					}
+
+					lineOutput.Write(char)
+				}
+
+				byteIndex += len(char)
+
+				// wrap long lines
+				if wrappedCharCounter == b.width-b.cachedGutterWidth {
+					lineOutput.WriteByte('\n')
+
+					// compensate for the gutter
+					lineOutput.WriteString(strings.Repeat(" ", b.cachedGutterWidth))
+
+					// padding and marker
+					lineOutput.Write([]byte("↪ "))
+
+					// instead of 0 consider that we added spacing and a character
+					wrappedCharCounter = 2
+				}
 			}
 
-			// wrap long lines
-			if wrappedCharCounter == b.width-b.cachedGutterWidth {
-				lineOutput.WriteByte('\n')
+			// render the gutter line
+			gutter := fmt.Sprintf("%d ", lineNum)
+			output.WriteString(gutterStyle.Render(gutter))
 
-				// compensate for the gutter
-				lineOutput.WriteString(strings.Repeat(" ", b.cachedGutterWidth))
-
-				// padding and marker
-				lineOutput.Write([]byte("↪ "))
-
-				// instead of 0 consider that we added spacing and a character
-				wrappedCharCounter = 2
-			}
+			lineOutput.WriteByte('\n')
+			output.WriteString(lineOutput.String())
+			lineNum++
 		}
 
-		// render the gutter line
-		gutter := fmt.Sprintf("%d ", lineNum)
-		output.WriteString(gutterStyle.Render(gutter))
+		return tea.NewView(output.String())
+	*/
 
-		lineOutput.WriteByte('\n')
-		output.WriteString(lineOutput.String())
-		lineNum++
-	}
+	return tea.NewView("")
+}
 
-	return tea.NewView(output.String())
+type cell struct {
+	byteOffset int
+	grapheme   []byte
+	width      int
+}
+
+type visualRow struct {
+	// I'm using 0 when the row is wrapped and I don't want to keep lines going.
+	lineNumber int
+	wrapped    bool
+	cells      []cell
+}
+
+// generateLayouts creates the grid that we use when rendering. Splitting this into two
+// different steps because the render function was overwhelming with it all wrapped up.
+func (b *BufferView) generateLayout(viewport *buffer.Viewport, startLine int) []visualRow {
+
+	/*
+		var output strings.Builder
+
+		lineNum := startLine
+		for lineBytes := range bytes.Lines(viewport.Contents) {
+			row := visualRow{
+				lineNumber: lineNum,
+				wrapped:    false,
+				cells:      []cell{},
+			}
+
+			// iterate the chars
+			wrappedCharCounter := 0
+			state := -1
+			for len(lineBytes) > 0 {
+				wrappedCharCounter++
+				var char []byte
+				var width int
+				char, lineBytes, width, state = uniseg.FirstGraphemeCluster(lineBytes, state)
+
+				if char[0] != '\n' {
+					lineOutput.Write(char)
+					row.cells = append(row.cells, cell{byteOffset: byteOffset, grapheme: char, width: width})
+				}
+
+				// wrap long lines
+				if wrappedCharCounter == b.width-b.cachedGutterWidth {
+					lineOutput.WriteByte('\n')
+
+					// compensate for the gutter
+					lineOutput.WriteString(strings.Repeat(" ", b.cachedGutterWidth))
+
+					// padding and marker
+					lineOutput.Write([]byte("↪ "))
+
+					// instead of 0 consider that we added spacing and a character
+					wrappedCharCounter = 2
+				}
+			}
+
+			// render the gutter line
+			gutter := fmt.Sprintf("%d ", lineNum)
+			output.WriteString(gutterStyle.Render(gutter))
+
+			lineOutput.WriteByte('\n')
+			output.WriteString(lineOutput.String())
+			lineNum++
+		}
+
+		return tea.NewView(output.String())
+	*/
+	return nil
+
+	// return tea.NewView("")
 }
 
 // gutterWidth calculates what the width of the gutter should be based on the lines in the file.
