@@ -8,6 +8,8 @@ type Theme struct {
 	Bg color.Color
 	Fg color.Color
 
+	WrapMarker color.Color
+
 	HeaderlineBg       color.Color
 	HeaderlineFg       color.Color
 	HeaderlineWinNumBg color.Color

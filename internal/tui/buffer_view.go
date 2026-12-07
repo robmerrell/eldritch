@@ -3,6 +3,7 @@ package tui
 import (
 	"fmt"
 	"strconv"
+	"strings"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -17,6 +18,7 @@ import (
 type BufferView struct {
 	settings *settings.Settings
 	buffer   *buffer.Buffer
+	wordWrap bool
 
 	cachedGutterWidth int
 	cachedLineCount   int
@@ -32,7 +34,7 @@ func (b *BufferView) Init() tea.Cmd {
 func (b *BufferView) View() tea.View {
 	startLine := 1
 
-	viewport, err := b.buffer.ContentViewport(startLine, b.width, b.height)
+	viewport, err := b.buffer.ContentViewport(startLine, b.width-b.cachedGutterWidth, b.height, b.wordWrap)
 	if err != nil {
 		// TODO: I need to do something better here...
 		return tea.NewView(fmt.Sprintf("Render error: %s", err.Error()))
@@ -80,7 +82,36 @@ func (b *BufferView) renderHeaderline() tea.View {
 	return tea.NewView(content)
 }
 
+// TODO: I need to test this with a bunch of different widths. I suspect I actually
+// need to -1 the width in calculations because I draw a space where the \n is
+
 func (b *BufferView) renderContents(viewport *buffer.Viewport, startLine int) tea.View {
+	defaultStyle := lipgloss.NewStyle().
+		Foreground(b.settings.Theme.Fg).
+		Background(b.settings.Theme.Bg)
+
+	gutterStyle := lipgloss.NewStyle().
+		Inherit(defaultStyle).
+		Background(b.settings.Theme.GutterBg).
+		Width(b.cachedGutterWidth).
+		AlignHorizontal(lipgloss.Right)
+
+	var output strings.Builder
+
+	for _, line := range viewport.Lines {
+		// gutter
+		gutter := fmt.Sprintf("%d ", line.LineNumber)
+		output.WriteString(gutterStyle.Render(gutter))
+
+		// content
+		for _, cell := range line.Cells {
+			output.Write(cell.Grapheme)
+		}
+
+		output.WriteString(" \n")
+	}
+
+	return tea.NewView(output.String())
 	/*
 		defaultStyle := lipgloss.NewStyle().
 			Foreground(b.settings.Theme.Fg).
@@ -157,80 +188,6 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport, startLine int) te
 		return tea.NewView(output.String())
 	*/
 
-	return tea.NewView("")
-}
-
-type cell struct {
-	byteOffset int
-	grapheme   []byte
-	width      int
-}
-
-type visualRow struct {
-	// I'm using 0 when the row is wrapped and I don't want to keep lines going.
-	lineNumber int
-	wrapped    bool
-	cells      []cell
-}
-
-// generateLayouts creates the grid that we use when rendering. Splitting this into two
-// different steps because the render function was overwhelming with it all wrapped up.
-func (b *BufferView) generateLayout(viewport *buffer.Viewport, startLine int) []visualRow {
-
-	/*
-		var output strings.Builder
-
-		lineNum := startLine
-		for lineBytes := range bytes.Lines(viewport.Contents) {
-			row := visualRow{
-				lineNumber: lineNum,
-				wrapped:    false,
-				cells:      []cell{},
-			}
-
-			// iterate the chars
-			wrappedCharCounter := 0
-			state := -1
-			for len(lineBytes) > 0 {
-				wrappedCharCounter++
-				var char []byte
-				var width int
-				char, lineBytes, width, state = uniseg.FirstGraphemeCluster(lineBytes, state)
-
-				if char[0] != '\n' {
-					lineOutput.Write(char)
-					row.cells = append(row.cells, cell{byteOffset: byteOffset, grapheme: char, width: width})
-				}
-
-				// wrap long lines
-				if wrappedCharCounter == b.width-b.cachedGutterWidth {
-					lineOutput.WriteByte('\n')
-
-					// compensate for the gutter
-					lineOutput.WriteString(strings.Repeat(" ", b.cachedGutterWidth))
-
-					// padding and marker
-					lineOutput.Write([]byte("↪ "))
-
-					// instead of 0 consider that we added spacing and a character
-					wrappedCharCounter = 2
-				}
-			}
-
-			// render the gutter line
-			gutter := fmt.Sprintf("%d ", lineNum)
-			output.WriteString(gutterStyle.Render(gutter))
-
-			lineOutput.WriteByte('\n')
-			output.WriteString(lineOutput.String())
-			lineNum++
-		}
-
-		return tea.NewView(output.String())
-	*/
-	return nil
-
-	// return tea.NewView("")
 }
 
 // gutterWidth calculates what the width of the gutter should be based on the lines in the file.
@@ -263,6 +220,7 @@ func NewBufferView(buffer *buffer.Buffer, appSettings *settings.Settings) *Buffe
 	b := &BufferView{
 		buffer:   buffer,
 		settings: appSettings,
+		wordWrap: true,
 	}
 	b.cacheLineCount()
 	b.cacheGutterWidth()

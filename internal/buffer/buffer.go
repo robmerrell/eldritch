@@ -26,6 +26,7 @@ import (
 	"errors"
 	"os"
 
+	"github.com/rivo/uniseg"
 	"github.com/robmerrell/eldritch/internal/syntax"
 )
 
@@ -119,16 +120,35 @@ func (b *Buffer) Contents() ([]byte, error) {
 	return b.contents.Contents()
 }
 
+// ViewportCell holds an individual rendered cell with the specified width. The
+// width is important for characters like the flag emoji that take up more than a
+// single column.
+type ViewportCell struct {
+	Grapheme []byte
+	Width    int
+	Capture  string
+}
+
+// ViewportLine holds the visual representation of the line. This includes wrapping
+// so that if wrapping is desired and the line is longer than the width we would
+// return multiple ViewportLines where "Wrapped" is true for the subsequent wrapped lines.
+type ViewportLine struct {
+	LineNumber     int
+	ContinuingWrap bool
+	Cells          []ViewportCell
+}
+
 // Viewport represents a section of a buffer contents that has both contents
 // and the syntax highlighting markers included.
 type Viewport struct {
+	Lines    []ViewportLine
 	Contents []byte
 	Captures []string
 }
 
 // ContentViewport gets the viewport starting at the offset and the display is
-// widthxheight
-func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error) {
+// width x height
+func (b *Buffer) ContentViewport(startLine, width, height int, shouldWrap bool) (*Viewport, error) {
 	start, err := b.contents.CoordsToOffset(Coords{Line: startLine, Col: 1})
 	if err != nil {
 		return nil, err
@@ -141,9 +161,72 @@ func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error
 		return nil, err
 	}
 
+	cells := make([]ViewportCell, 0, len(contents))
+
+	// turn the bytes into cells
+	state := -1
+	for len(contents) > 0 {
+		var charWidth int
+		var char []byte
+		char, contents, charWidth, state = uniseg.FirstGraphemeCluster(contents, state)
+
+		cells = append(cells, ViewportCell{
+			Grapheme: char,
+			Width:    charWidth,
+			Capture:  "",
+		})
+	}
+
+	// wrap the cells into viewport lines
+	// height + 25% is a guess to account for line wrapping
+	cap := int(float64(height) * 1.25)
+	lines := make([]ViewportLine, 0, cap)
+
+	// the last index we used in the range
+	prevIndex := 0
+	lineNum := startLine
+	lineWidth := 0
+	continuingWrap := false
+	for i, cell := range cells {
+		// explicit newline
+		if cell.Grapheme[0] == '\n' {
+			lines = append(lines, ViewportLine{
+				LineNumber:     lineNum,
+				ContinuingWrap: false,
+				Cells:          cells[prevIndex:i],
+			})
+
+			lineNum += 1
+			lineWidth = 0
+			prevIndex = i + 1
+			continuingWrap = false
+		} else {
+			// wrapped line
+			if lineWidth+cell.Width >= width {
+				lines = append(lines, ViewportLine{
+					LineNumber:     lineNum,
+					ContinuingWrap: continuingWrap,
+					Cells:          cells[prevIndex:i],
+				})
+
+				prevIndex = i
+				lineWidth += cell.Width
+
+				// if we're continuing a wrapped line add 2 for the marker
+				if continuingWrap {
+					lineWidth += 2
+				}
+
+				// we want to continue for the next chunk of cells
+				continuingWrap = true
+			}
+		}
+	}
+
 	captures := b.parser.SyntaxCaptures(uint(start), uint(end))
 
 	return &Viewport{
+		Lines:    lines,
 		Contents: contents,
 		Captures: captures,
 	}, nil
