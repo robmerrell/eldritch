@@ -18,7 +18,6 @@ import (
 type BufferView struct {
 	settings *settings.Settings
 	buffer   *buffer.Buffer
-	wordWrap bool
 
 	cachedGutterWidth int
 	cachedLineCount   int
@@ -34,7 +33,7 @@ func (b *BufferView) Init() tea.Cmd {
 func (b *BufferView) View() tea.View {
 	startLine := 1
 
-	viewport, err := b.buffer.ContentViewport(startLine, b.width-b.cachedGutterWidth, b.height, b.wordWrap)
+	viewport, err := b.buffer.ContentViewport(startLine, b.width-b.cachedGutterWidth, b.height)
 	if err != nil {
 		// TODO: I need to do something better here...
 		return tea.NewView(fmt.Sprintf("Render error: %s", err.Error()))
@@ -153,7 +152,6 @@ func NewBufferView(buffer *buffer.Buffer, appSettings *settings.Settings) *Buffe
 	b := &BufferView{
 		buffer:   buffer,
 		settings: appSettings,
-		wordWrap: true,
 	}
 	b.cacheLineCount()
 	b.cacheGutterWidth()

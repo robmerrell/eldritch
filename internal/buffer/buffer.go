@@ -149,7 +149,7 @@ type Viewport struct {
 
 // ContentViewport gets the viewport starting at the offset and the display is
 // width x height
-func (b *Buffer) ContentViewport(startLine, width, height int, shouldWrap bool) (*Viewport, error) {
+func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error) {
 	start, err := b.contents.CoordsToOffset(Coords{Line: startLine, Col: 1})
 	if err != nil {
 		return nil, err
