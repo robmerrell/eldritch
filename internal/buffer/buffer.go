@@ -24,7 +24,6 @@ package buffer
 
 import (
 	"errors"
-	"log"
 	"os"
 
 	"github.com/rivo/uniseg"
@@ -125,9 +124,11 @@ func (b *Buffer) Contents() ([]byte, error) {
 // width is important for characters like the flag emoji that take up more than a
 // single column.
 type ViewportCell struct {
-	Grapheme []byte
-	Width    int
-	Capture  string
+	Grapheme    []byte
+	Width       int
+	Capture     string
+	Offset      int // offset for all contents
+	LocalOffset int // offset within the viewport
 }
 
 // ViewportLine holds the visual representation of the line. This includes wrapping
@@ -166,16 +167,21 @@ func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error
 
 	// turn the bytes into cells
 	state := -1
+	offsetCounter := start
 	for len(contents) > 0 {
 		var charWidth int
 		var char []byte
 		char, contents, charWidth, state = uniseg.FirstGraphemeCluster(contents, state)
 
 		cells = append(cells, ViewportCell{
-			Grapheme: char,
-			Width:    charWidth,
-			Capture:  "",
+			Grapheme:    char,
+			Width:       charWidth,
+			Capture:     "",
+			Offset:      offsetCounter,
+			LocalOffset: offsetCounter - start,
 		})
+
+		offsetCounter += len(char)
 	}
 
 	// wrap the cells into viewport lines
@@ -209,7 +215,6 @@ func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error
 					ContinuingWrap: continuingWrap,
 					Cells:          cells[prevIndex:i],
 				})
-				log.Println("==== added line ====")
 
 				prevIndex = i
 
