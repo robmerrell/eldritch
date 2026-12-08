@@ -24,6 +24,7 @@ package buffer
 
 import (
 	"errors"
+	"log"
 	"os"
 
 	"github.com/rivo/uniseg"
@@ -192,7 +193,7 @@ func (b *Buffer) ContentViewport(startLine, width, height int, shouldWrap bool) 
 		if cell.Grapheme[0] == '\n' {
 			lines = append(lines, ViewportLine{
 				LineNumber:     lineNum,
-				ContinuingWrap: false,
+				ContinuingWrap: continuingWrap,
 				Cells:          cells[prevIndex:i],
 			})
 
@@ -208,18 +209,18 @@ func (b *Buffer) ContentViewport(startLine, width, height int, shouldWrap bool) 
 					ContinuingWrap: continuingWrap,
 					Cells:          cells[prevIndex:i],
 				})
+				log.Println("==== added line ====")
 
 				prevIndex = i
-				lineWidth += cell.Width
 
 				// if we're continuing a wrapped line add 2 for the marker
-				if continuingWrap {
-					lineWidth += 2
-				}
+				lineWidth = 2
 
 				// we want to continue for the next chunk of cells
 				continuingWrap = true
 			}
+
+			lineWidth += cell.Width
 		}
 	}
 

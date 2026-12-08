@@ -43,7 +43,7 @@ func (b *BufferView) View() tea.View {
 	layout := lipgloss.JoinVertical(
 		lipgloss.Left,
 		b.renderHeaderline().Content,
-		b.renderContents(viewport, startLine).Content,
+		b.renderContents(viewport).Content,
 	)
 
 	return tea.NewView(layout)
@@ -85,7 +85,7 @@ func (b *BufferView) renderHeaderline() tea.View {
 // TODO: I need to test this with a bunch of different widths. I suspect I actually
 // need to -1 the width in calculations because I draw a space where the \n is
 
-func (b *BufferView) renderContents(viewport *buffer.Viewport, startLine int) tea.View {
+func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 	defaultStyle := lipgloss.NewStyle().
 		Foreground(b.settings.Theme.Fg).
 		Background(b.settings.Theme.Bg)
@@ -103,6 +103,11 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport, startLine int) te
 		gutter := fmt.Sprintf("%d ", line.LineNumber)
 		output.WriteString(gutterStyle.Render(gutter))
 
+		// wrap marker
+		if line.ContinuingWrap {
+			output.WriteString("↪ ")
+		}
+
 		// content
 		for _, cell := range line.Cells {
 			output.Write(cell.Grapheme)
@@ -112,82 +117,6 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport, startLine int) te
 	}
 
 	return tea.NewView(output.String())
-	/*
-		defaultStyle := lipgloss.NewStyle().
-			Foreground(b.settings.Theme.Fg).
-			Background(b.settings.Theme.Bg)
-
-		gutterStyle := lipgloss.NewStyle().
-			Inherit(defaultStyle).
-			Background(b.settings.Theme.GutterBg).
-			Width(b.cachedGutterWidth).
-			AlignHorizontal(lipgloss.Right)
-
-		var output strings.Builder
-
-		// count and capture
-		prevCapture := "start"
-		byteIndex := 0
-
-		lineNum := startLine
-		for lineBytes := range bytes.Lines(viewport.Contents) {
-			var lineOutput strings.Builder
-
-			// iterate the chars
-			wrappedCharCounter := 0
-			state := -1
-			for len(lineBytes) > 0 {
-				wrappedCharCounter++
-				var char []byte
-				char, lineBytes, _, state = uniseg.FirstGraphemeCluster(lineBytes, state)
-
-				// Write a space for newlines so that we can select them
-				if char[0] == '\n' {
-					lineOutput.WriteByte(' ')
-				} else {
-					// get the current capture for the char
-					capture := viewport.Captures[byteIndex]
-					if capture != prevCapture {
-						style := lipgloss.NewStyle().
-							Foreground(b.settings.Theme.CaptureColor(capture)).
-							Background(b.settings.Theme.Bg).Render(string(char))
-
-						lineOutput.WriteString(style)
-						prevCapture = capture
-					}
-
-					lineOutput.Write(char)
-				}
-
-				byteIndex += len(char)
-
-				// wrap long lines
-				if wrappedCharCounter == b.width-b.cachedGutterWidth {
-					lineOutput.WriteByte('\n')
-
-					// compensate for the gutter
-					lineOutput.WriteString(strings.Repeat(" ", b.cachedGutterWidth))
-
-					// padding and marker
-					lineOutput.Write([]byte("↪ "))
-
-					// instead of 0 consider that we added spacing and a character
-					wrappedCharCounter = 2
-				}
-			}
-
-			// render the gutter line
-			gutter := fmt.Sprintf("%d ", lineNum)
-			output.WriteString(gutterStyle.Render(gutter))
-
-			lineOutput.WriteByte('\n')
-			output.WriteString(lineOutput.String())
-			lineNum++
-		}
-
-		return tea.NewView(output.String())
-	*/
-
 }
 
 // gutterWidth calculates what the width of the gutter should be based on the lines in the file.
