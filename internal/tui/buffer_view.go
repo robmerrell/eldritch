@@ -100,8 +100,12 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 
 	for _, line := range viewport.Lines {
 		// gutter
-		gutter := fmt.Sprintf("%d ", line.LineNumber)
-		output.WriteString(gutterStyle.Render(gutter))
+		if line.ContinuingWrap {
+			output.WriteString(strings.Repeat(" ", b.cachedGutterWidth))
+		} else {
+			gutter := fmt.Sprintf("%d ", line.LineNumber)
+			output.WriteString(gutterStyle.Render(gutter))
+		}
 
 		// wrap marker
 		if line.ContinuingWrap {
@@ -123,7 +127,7 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 // We pass in the line count because we have already calculated it by the time we call this function.
 func (b *BufferView) cacheGutterWidth() {
 	// the minimum number of spaces we want to show line numbers. Default to 2 digits if not set.
-	lineNumSize := max(len(strconv.Itoa(b.cachedLineCount)), 2)
+	lineNumSize := max(len(strconv.Itoa(b.cachedLineCount)), 3)
 
 	// // 1 for line icon (lsp errors, warnings, etc.)
 	// // Line numbers
