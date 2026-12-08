@@ -124,11 +124,11 @@ func (b *Buffer) Contents() ([]byte, error) {
 // width is important for characters like the flag emoji that take up more than a
 // single column.
 type ViewportCell struct {
-	Grapheme    []byte
-	Width       int
-	Capture     string
-	Offset      int // offset for all contents
-	LocalOffset int // offset within the viewport
+	Grapheme         []byte
+	Width            int
+	Capture          string
+	StartOffset      int // starting char offset for all contents
+	LocalStartOffset int // starting char offset within the viewport
 }
 
 // ViewportLine holds the visual representation of the line. This includes wrapping
@@ -163,6 +163,8 @@ func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error
 		return nil, err
 	}
 
+	captures := b.parser.SyntaxCaptures(uint(start), uint(end))
+
 	cells := make([]ViewportCell, 0, len(contents))
 
 	// turn the bytes into cells
@@ -173,12 +175,14 @@ func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error
 		var char []byte
 		char, contents, charWidth, state = uniseg.FirstGraphemeCluster(contents, state)
 
+		localOffset := offsetCounter - start
+
 		cells = append(cells, ViewportCell{
-			Grapheme:    char,
-			Width:       charWidth,
-			Capture:     "",
-			Offset:      offsetCounter,
-			LocalOffset: offsetCounter - start,
+			Grapheme:         char,
+			Width:            charWidth,
+			Capture:          captures[localOffset],
+			StartOffset:      offsetCounter,
+			LocalStartOffset: localOffset,
 		})
 
 		offsetCounter += len(char)
@@ -228,8 +232,6 @@ func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error
 			lineWidth += cell.Width
 		}
 	}
-
-	captures := b.parser.SyntaxCaptures(uint(start), uint(end))
 
 	return &Viewport{
 		Lines:    lines,

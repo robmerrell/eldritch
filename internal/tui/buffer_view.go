@@ -112,9 +112,27 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 		}
 
 		// content
+		currentCapture := ""
+		var syntaxGroup strings.Builder
 		for _, cell := range line.Cells {
-			output.Write(cell.Grapheme)
+			// if the capture is changing flush all contents
+			if cell.Capture != currentCapture {
+				style := lipgloss.NewStyle().
+					Foreground(b.settings.Theme.CaptureColor(currentCapture)).
+					Background(b.settings.Theme.Bg)
+
+				output.WriteString(style.Render(syntaxGroup.String()))
+				syntaxGroup.Reset()
+
+				currentCapture = cell.Capture
+			}
+
+			syntaxGroup.Write(cell.Grapheme)
 		}
+		style := lipgloss.NewStyle().
+			Foreground(b.settings.Theme.CaptureColor(currentCapture)).
+			Background(b.settings.Theme.Bg)
+		output.WriteString(style.Render(syntaxGroup.String()))
 
 		output.WriteString(" \n")
 	}
