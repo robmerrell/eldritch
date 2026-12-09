@@ -1,8 +1,6 @@
 package themes
 
 import (
-	"image/color"
-
 	"charm.land/lipgloss/v2"
 )
 
@@ -11,18 +9,16 @@ import (
 
 func Bloodborne() *Theme {
 	return &Theme{
-		Bg: lipgloss.Color("#24283b"),
-		Fg: lipgloss.Color("#c0caf5"),
+		Default:    Style{Bg: lipgloss.Color("#24283b"), Fg: lipgloss.Color("#c0caf5")},
+		WrapMarker: Style{Fg: lipgloss.Color("#efefef")},
 
-		HeaderlineBg:       lipgloss.Color("#1f2335"),
-		HeaderlineFg:       lipgloss.Color("#c0caf5"),
-		HeaderlineWinNumBg: lipgloss.Color("#181b29"),
-		HeaderlineWinNumFg: lipgloss.Color("#c0caf5"),
+		Headerline:       Style{Bg: lipgloss.Color("#1f2335"), Fg: lipgloss.Color("#c0caf5")},
+		HeaderlineWinNum: Style{Bg: lipgloss.Color("#181b29"), Fg: lipgloss.Color("#c0caf5")},
 
-		GutterBg: lipgloss.Color("#24283b"),
+		Gutter: Style{Bg: lipgloss.Color("#24283b")},
 
-		captures: map[string]color.Color{
-			"keyword.control.import": lipgloss.Color("#a12233"),
+		captures: map[string]Style{
+			"keyword.control.import": Style{Fg: lipgloss.Color("#a12233")},
 		},
 	}
 }

@@ -10,6 +10,7 @@ import (
 	"github.com/robmerrell/eldritch/internal/buffer"
 	"github.com/robmerrell/eldritch/internal/messages"
 	"github.com/robmerrell/eldritch/internal/settings"
+	"github.com/robmerrell/eldritch/internal/themes"
 )
 
 // BufferView is our visual interface into a buffer. All interactions on a buffer must go
@@ -50,14 +51,14 @@ func (b *BufferView) View() tea.View {
 
 func (b *BufferView) renderHeaderline() tea.View {
 	barStyle := lipgloss.NewStyle().
-		Foreground(b.settings.Theme.HeaderlineFg).
-		Background(b.settings.Theme.HeaderlineBg)
+		Foreground(b.settings.Theme.Headerline.Fg).
+		Background(b.settings.Theme.Headerline.Bg)
 
 	// set a specific width for the win num because we won't have more than 1 digit
 	winNum := lipgloss.NewStyle().
 		Inherit(barStyle).
-		Foreground(b.settings.Theme.HeaderlineWinNumFg).
-		Background(b.settings.Theme.HeaderlineWinNumBg).
+		Foreground(b.settings.Theme.HeaderlineWinNum.Fg).
+		Background(b.settings.Theme.HeaderlineWinNum.Bg).
 		Padding(0, 2).
 		Width(5).
 		Render("1")
@@ -85,13 +86,9 @@ func (b *BufferView) renderHeaderline() tea.View {
 // need to -1 the width in calculations because I draw a space where the \n is
 
 func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
-	defaultStyle := lipgloss.NewStyle().
-		Foreground(b.settings.Theme.Fg).
-		Background(b.settings.Theme.Bg)
-
 	gutterStyle := lipgloss.NewStyle().
-		Inherit(defaultStyle).
-		Background(b.settings.Theme.GutterBg).
+		Foreground(b.settings.Theme.Gutter.Fg).
+		Background(b.settings.Theme.Gutter.Bg).
 		Width(b.cachedGutterWidth).
 		AlignHorizontal(lipgloss.Right)
 
@@ -117,9 +114,7 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 		for _, cell := range line.Cells {
 			// if the capture is changing flush all contents
 			if cell.Capture != currentCapture {
-				style := lipgloss.NewStyle().
-					Foreground(b.settings.Theme.CaptureColor(currentCapture)).
-					Background(b.settings.Theme.Bg)
+				style := b.settings.Theme.Style(themes.StyleOpt{Capture: currentCapture})
 
 				output.WriteString(style.Render(syntaxGroup.String()))
 				syntaxGroup.Reset()
@@ -129,11 +124,8 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 
 			syntaxGroup.Write(cell.Grapheme)
 		}
-		style := lipgloss.NewStyle().
-			Foreground(b.settings.Theme.CaptureColor(currentCapture)).
-			Background(b.settings.Theme.Bg)
+		style := b.settings.Theme.Style(themes.StyleOpt{Capture: currentCapture})
 		output.WriteString(style.Render(syntaxGroup.String()))
-
 		output.WriteString(" \n")
 	}
 
