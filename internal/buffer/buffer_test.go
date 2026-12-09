@@ -28,22 +28,22 @@ func TestContentsForSize(t *testing.T) {
 	assert.Nil(t, err)
 	defer buffer.Close()
 
-	contents, err := buffer.ContentsForSize(1, 100, 100)
+	contents, err := buffer.contentsForSize(1, 100, 100)
 	assert.NoError(t, err)
 	assert.Equal(t, []byte("line 1\nline 2\nline 3\n"), contents)
 
-	contents, err = buffer.ContentsForSize(2, 100, 100)
+	contents, err = buffer.contentsForSize(2, 100, 100)
 	assert.NoError(t, err)
 	assert.Equal(t, []byte("line 2\nline 3\n"), contents)
 
-	contents, err = buffer.ContentsForSize(3, 100, 100)
+	contents, err = buffer.contentsForSize(3, 100, 100)
 	assert.NoError(t, err)
 	assert.Equal(t, []byte("line 3\n"), contents)
 
-	contents, err = buffer.ContentsForSize(4, 100, 100)
+	contents, err = buffer.contentsForSize(4, 100, 100)
 	assert.NoError(t, err)
 	assert.Nil(t, contents)
 
-	contents, err = buffer.ContentsForSize(0, 100, 100)
+	contents, err = buffer.contentsForSize(0, 100, 100)
 	assert.Error(t, err)
 }
