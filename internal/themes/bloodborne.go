@@ -1,24 +1,45 @@
 package themes
 
-import (
-	"charm.land/lipgloss/v2"
-)
+import "charm.land/lipgloss/v2"
 
-// a minimal dark theme that blends some colors from bloodborne and tokyo night.
+// A minimal dark theme in the style of nano emacs, using colors sorta yoinked from Bloodborne.
 // https://www.beesmygod.com/significant-colors-in-bloodborne/
-
 func Bloodborne() *Theme {
+	var (
+		night     = lipgloss.Color("#24283b")
+		text      = lipgloss.Color("#c0caf5")
+		strong    = lipgloss.Color("#e4e8fb")
+		faded     = lipgloss.Color("#6c7496")
+		arcane    = lipgloss.Color("#8aa9d6")
+		lantern   = lipgloss.Color("#a58fd6")
+		slate     = lipgloss.Color("#a9b1d6")
+		grave     = lipgloss.Color("#4c5373")
+		steel     = lipgloss.Color("#3b5274")
+		paleblood = lipgloss.Color("#c0caf5")
+	)
+
 	return &Theme{
-		Default:    Style{Bg: lipgloss.Color("#24283b"), Fg: lipgloss.Color("#c0caf5")},
-		WrapMarker: Style{Fg: lipgloss.Color("#efefef")},
+		Default:    Style{Bg: night, Fg: text},
+		WrapMarker: Style{Fg: grave},
 
-		Headerline:       Style{Bg: lipgloss.Color("#1f2335"), Fg: lipgloss.Color("#c0caf5")},
-		HeaderlineWinNum: Style{Bg: lipgloss.Color("#181b29"), Fg: lipgloss.Color("#c0caf5")},
+		Headerline:       Style{Bg: lipgloss.Color("#1f2335"), Fg: text},
+		HeaderlineWinNum: Style{Bg: lipgloss.Color("#181b29"), Fg: text},
 
-		Gutter: Style{Bg: lipgloss.Color("#24283b")},
+		Gutter: Style{Bg: night, Fg: grave},
+
+		SelectionHead: Style{Bg: paleblood, Fg: night},
+		SelectionTail: Style{Bg: steel},
 
 		captures: map[string]Style{
-			"keyword.control.import": Style{Fg: lipgloss.Color("#a12233")},
+			"keyword":               {Fg: arcane},
+			"constant":              {Fg: arcane},
+			"function.builtin":      {Fg: arcane},
+			"variable.parameter":    {Fg: arcane, bold: true},
+			"type":                  {Fg: lantern},
+			"function":              {Fg: strong, bold: true},
+			"variable.other.member": {Fg: slate},
+			"string":                {Fg: faded},
+			"comment":               {Fg: faded, italic: true},
 		},
 	}
 }

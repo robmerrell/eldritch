@@ -2,6 +2,7 @@ package themes
 
 import (
 	"image/color"
+	"strings"
 
 	"charm.land/lipgloss/v2"
 )
@@ -12,6 +13,7 @@ type Style struct {
 	Fg        color.Color
 	Underline color.Color
 	italic    bool
+	bold      bool
 }
 
 // StyleOpt holds the options for styling. We need to look at more than just the
@@ -27,6 +29,9 @@ type StyleOpt struct {
 type Theme struct {
 	Default    Style
 	WrapMarker Style
+
+	SelectionHead Style
+	SelectionTail Style
 
 	Headerline       Style
 	HeaderlineWinNum Style
@@ -45,7 +50,9 @@ func (t *Theme) Style(opt StyleOpt) lipgloss.Style {
 	lg := lipgloss.NewStyle().
 		Foreground(capture.Fg).
 		Background(capture.Bg).
-		UnderlineColor(capture.Underline)
+		UnderlineColor(capture.Underline).
+		Italic(capture.italic).
+		Bold(capture.bold)
 
 	if capture.Underline != nil {
 		lg = lg.Underline(true)
@@ -57,10 +64,23 @@ func (t *Theme) Style(opt StyleOpt) lipgloss.Style {
 
 // CaptureColor returns the style mapped to the capture. If one isn't found then the
 // default style is returned.
+//
+// Like helix we try to match on as much of the capture as possible, so for "keyword.control.return"
+// we'll first check "keyword.control.return", "keyword.control", then "keyword" befor falling
+// back to the default style.
 func (t *Theme) captureStyle(capture string) Style {
-	style, ok := t.captures[capture]
-	if !ok {
-		return t.Default
+	// go through all of the segments starting with the whole capture in a shrinking
+	// order and pull out the first capture that matches.
+	segments := strings.Split(capture, ".")
+	style := t.Default
+	for i := len(segments); i > 0; i-- {
+		joined := strings.Join(segments[0:i], ".")
+
+		foundStyle, ok := t.captures[joined]
+		if ok {
+			style = foundStyle
+			break
+		}
 	}
 
 	// set defaults for any missing Bg or Fg colors
