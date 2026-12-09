@@ -4,7 +4,7 @@ import "charm.land/lipgloss/v2"
 
 // A minimal dark theme in the style of nano emacs, using colors sorta yoinked from Bloodborne.
 // https://www.beesmygod.com/significant-colors-in-bloodborne/
-func Bloodborne() *Theme {
+func Dark() *Theme {
 	var (
 		night     = lipgloss.Color("#24283b")
 		text      = lipgloss.Color("#c0caf5")

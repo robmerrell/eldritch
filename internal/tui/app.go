@@ -37,6 +37,7 @@ func (m *rootModel) Close() {
 
 func (m *rootModel) View() tea.View {
 	view := tea.NewView(m.editContainer.View().Content)
+	view.BackgroundColor = m.settings.Theme.Default.Bg
 	view.AltScreen = true
 	return view
 }
@@ -83,8 +84,7 @@ func InitApp(fileName *string) (*rootModel, error) {
 	}
 
 	appSettings := &settings.Settings{
-		// default to the Bloodborne theme
-		Theme: themes.Bloodborne(),
+		Theme: themes.Light(),
 	}
 
 	return &rootModel{
