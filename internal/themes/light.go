@@ -27,6 +27,9 @@ func Light() *Theme {
 		SelectionHead: Style{Bg: ink, Fg: parchment},
 		SelectionTail: Style{Bg: steel},
 
+		Error:   Style{Underline: lipgloss.Color("#b02a3c")},
+		Warning: Style{Underline: lipgloss.Color("#b0611c")},
+
 		captures: map[string]Style{
 			"keyword":               {Fg: arcane},
 			"constant":              {Fg: arcane},

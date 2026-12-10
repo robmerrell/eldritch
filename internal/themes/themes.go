@@ -16,6 +16,31 @@ type Style struct {
 	bold      bool
 }
 
+// merge replaces fields from the old style with fields from the new
+// style if they are set. consider boolean as once set to true they can't be
+// made false.
+func (s *Style) merge(new Style) {
+	if new.Bg != nil {
+		s.Bg = new.Bg
+	}
+
+	if new.Fg != nil {
+		s.Fg = new.Fg
+	}
+
+	if new.Underline != nil {
+		s.Underline = new.Underline
+	}
+
+	if new.italic {
+		s.italic = true
+	}
+
+	if new.bold {
+		s.bold = true
+	}
+}
+
 // StyleOpt holds the options for styling. We need to look at more than just the
 // capture to return the correct styling.
 type StyleOpt struct {
@@ -33,6 +58,9 @@ type Theme struct {
 	SelectionHead Style
 	SelectionTail Style
 
+	Warning Style
+	Error   Style
+
 	Headerline       Style
 	HeaderlineWinNum Style
 
@@ -42,24 +70,44 @@ type Theme struct {
 	captures map[string]Style
 }
 
-// Style returns a lipgloss.Style ready for rendering for the given options
+// Style returns a lipgloss.Style ready for rendering for the given options.
+// My thinking right now is that the things that change a style errors, selections, etc.
+// should layer ontop of each other. So start with the capture and just apply what's
+// available on top of that.
+//
+// Apply in this order:
+// capture -> warnings -> errors -> selections
 func (t *Theme) Style(opt StyleOpt) lipgloss.Style {
+	style := t.captureStyle(opt.Capture)
 
-	capture := t.captureStyle(opt.Capture)
+	if opt.Warning {
+		style.merge(t.Warning)
+	}
+
+	if opt.Error {
+		style.merge(t.Error)
+	}
+
+	if opt.SelectionHead {
+		style.merge(t.SelectionHead)
+	}
+
+	if opt.SelectionTail {
+		style.merge(t.SelectionTail)
+	}
 
 	lg := lipgloss.NewStyle().
-		Foreground(capture.Fg).
-		Background(capture.Bg).
-		UnderlineColor(capture.Underline).
-		Italic(capture.italic).
-		Bold(capture.bold)
+		Foreground(style.Fg).
+		Background(style.Bg).
+		UnderlineColor(style.Underline).
+		Italic(style.italic).
+		Bold(style.bold)
 
-	if capture.Underline != nil {
+	if style.Underline != nil {
 		lg = lg.Underline(true)
 	}
 
 	return lg
-
 }
 
 // CaptureColor returns the style mapped to the capture. If one isn't found then the

@@ -30,6 +30,9 @@ func Dark() *Theme {
 		SelectionHead: Style{Bg: paleblood, Fg: night},
 		SelectionTail: Style{Bg: steel},
 
+		Error:   Style{Underline: lipgloss.Color("#e06474")},
+		Warning: Style{Underline: lipgloss.Color("#d99a5e")},
+
 		captures: map[string]Style{
 			"keyword":               {Fg: arcane},
 			"constant":              {Fg: arcane},
