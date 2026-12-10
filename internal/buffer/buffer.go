@@ -143,9 +143,7 @@ type ViewportLine struct {
 // Viewport represents a section of a buffer contents that has both contents
 // and the syntax highlighting markers included.
 type Viewport struct {
-	Lines    []ViewportLine
-	Contents []byte
-	Captures []string
+	Lines []ViewportLine
 }
 
 // ContentViewport gets the viewport starting at the offset and the display is
@@ -233,11 +231,7 @@ func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error
 		}
 	}
 
-	return &Viewport{
-		Lines:    lines,
-		Contents: contents,
-		Captures: captures,
-	}, nil
+	return &Viewport{Lines: lines}, nil
 }
 
 // ContentsForSize returns all of the contents for the given width and height starting
