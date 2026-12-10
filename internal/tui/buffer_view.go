@@ -122,7 +122,11 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 				currentCapture = cell.Capture
 			}
 
-			syntaxGroup.Write(cell.Grapheme)
+			if cell.Grapheme[0] == '\t' {
+				syntaxGroup.WriteString(strings.Repeat(" ", cell.Width))
+			} else {
+				syntaxGroup.Write(cell.Grapheme)
+			}
 		}
 		style := b.settings.Theme.Style(themes.StyleOpt{Capture: currentCapture})
 		output.WriteString(style.Render(syntaxGroup.String()))

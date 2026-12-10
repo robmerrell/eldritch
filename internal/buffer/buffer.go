@@ -53,12 +53,16 @@ type Buffer struct {
 
 	// has the buffer changed
 	dirty bool
+
+	// buffer settings
+	tabWidth int
 }
 
 // NewBuffer creates a new buffer with default options.
 func NewBuffer() *Buffer {
 	b := &Buffer{
 		contents: NewPieceTree([]byte("\n")),
+		tabWidth: 4,
 	}
 
 	return b
@@ -168,12 +172,24 @@ func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error
 	// turn the bytes into cells
 	state := -1
 	offsetCounter := start
+	col := 0
 	for len(contents) > 0 {
 		var charWidth int
 		var char []byte
 		char, contents, charWidth, state = uniseg.FirstGraphemeCluster(contents, state)
 
 		localOffset := offsetCounter - start
+
+		// handle tabstops
+		if char[0] == '\t' {
+			charWidth = b.tabWidth - (col % b.tabWidth)
+		}
+
+		if char[0] == '\n' {
+			col = 0
+		} else {
+			col += charWidth
+		}
 
 		cells = append(cells, ViewportCell{
 			Grapheme:         char,

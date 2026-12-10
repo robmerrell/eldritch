@@ -115,3 +115,14 @@ func TestContnetViewportCellCapture(t *testing.T) {
 
 	assert.Equal(t, "namespace", viewport.Lines[0].Cells[10].Capture)
 }
+
+func TestContentViewportTabWrapping(t *testing.T) {
+	buffer, err := NewBufferWithFile("testdata/tabfile.txt")
+	assert.Nil(t, err)
+	defer buffer.Close()
+
+	viewport, err := buffer.ContentViewport(1, 15, 100)
+	assert.NoError(t, err)
+
+	assert.Len(t, viewport.Lines, 3)
+}
