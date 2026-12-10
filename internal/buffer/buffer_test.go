@@ -47,3 +47,71 @@ func TestContentsForSize(t *testing.T) {
 	contents, err = buffer.contentsForSize(0, 100, 100)
 	assert.Error(t, err)
 }
+
+func cellStr(cells []ViewportCell) string {
+	str := ""
+
+	for _, c := range cells {
+		str += string(c.Grapheme)
+	}
+
+	return str
+}
+
+func TestContentViewportOffset(t *testing.T) {
+	buffer, err := NewBufferWithFile("testdata/testfile.go")
+	assert.Nil(t, err)
+	defer buffer.Close()
+
+	viewport, err := buffer.ContentViewport(3, 100, 100)
+	assert.NoError(t, err)
+
+	// viewport starts at the 'import "fmt"' line
+	assert.Equal(t, "import \"fmt\"", cellStr(viewport.Lines[0].Cells))
+}
+
+func TestContentViewportLines(t *testing.T) {
+	buffer, err := NewBufferWithFile("testdata/testfile.go")
+	assert.Nil(t, err)
+	defer buffer.Close()
+
+	viewport, err := buffer.ContentViewport(1, 100, 100)
+	assert.NoError(t, err)
+
+	assert.Len(t, viewport.Lines, 7)
+	for _, line := range viewport.Lines {
+		assert.False(t, line.ContinuingWrap)
+		assert.Greater(t, line.LineNumber, 0)
+	}
+
+	// empty lines should have no cells
+	assert.Len(t, viewport.Lines[1].Cells, 0)
+}
+
+func TestContentViewportLineWrap(t *testing.T) {
+	buffer, err := NewBufferWithFile("testdata/testfile.go")
+	assert.Nil(t, err)
+	defer buffer.Close()
+
+	viewport, err := buffer.ContentViewport(1, 9, 100)
+	assert.NoError(t, err)
+
+	assert.Len(t, viewport.Lines, 13)
+	assert.False(t, viewport.Lines[0].ContinuingWrap)
+	assert.True(t, viewport.Lines[1].ContinuingWrap)
+	assert.False(t, viewport.Lines[2].ContinuingWrap)
+}
+
+func TestContnetViewportCellCapture(t *testing.T) {
+	buffer, err := NewBufferWithFile("testdata/testfile.go")
+	assert.Nil(t, err)
+	defer buffer.Close()
+
+	viewport, err := buffer.ContentViewport(1, 100, 100)
+	assert.NoError(t, err)
+
+	assert.Equal(t, "keyword.control.import", viewport.Lines[0].Cells[0].Capture)
+	assert.Equal(t, "keyword.control.import", viewport.Lines[0].Cells[1].Capture)
+
+	assert.Equal(t, "namespace", viewport.Lines[0].Cells[10].Capture)
+}
