@@ -110,17 +110,19 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 		}
 
 		// content
-		currentCapture := ""
+		prevStyleOpt := themes.StyleOpt{}
 		var syntaxGroup strings.Builder
 		for _, cell := range line.Cells {
+			styleOpt := themes.StyleOpt{Capture: cell.Capture}
+
 			// if the capture is changing flush all contents
-			if cell.Capture != currentCapture {
-				style := b.settings.Theme.Style(themes.StyleOpt{Capture: currentCapture})
+			if styleOpt != prevStyleOpt {
+				style := b.settings.Theme.Style(prevStyleOpt)
 
 				output.WriteString(style.Render(syntaxGroup.String()))
 				syntaxGroup.Reset()
 
-				currentCapture = cell.Capture
+				prevStyleOpt = styleOpt
 			}
 
 			if cell.Grapheme[0] == '\t' {
@@ -129,7 +131,7 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 				syntaxGroup.Write(cell.Grapheme)
 			}
 		}
-		style := b.settings.Theme.Style(themes.StyleOpt{Capture: currentCapture})
+		style := b.settings.Theme.Style(prevStyleOpt)
 		output.WriteString(style.Render(syntaxGroup.String()))
 		output.WriteString(" \n")
 	}
