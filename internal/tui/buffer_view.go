@@ -17,8 +17,9 @@ import (
 // through a BufferView. BufferViews are also responsible for maintaining a list of active
 // selections on a buffer. Multiple BufferViews can all point at the same buffer.
 type BufferView struct {
-	settings *settings.Settings
-	buffer   *buffer.Buffer
+	settings   *settings.Settings
+	buffer     *buffer.Buffer
+	selections []*buffer.Selection
 
 	cachedGutterWidth int
 	cachedLineCount   int
@@ -162,10 +163,11 @@ func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return b, nil
 }
 
-func NewBufferView(buffer *buffer.Buffer, appSettings *settings.Settings) *BufferView {
+func NewBufferView(buf *buffer.Buffer, appSettings *settings.Settings) *BufferView {
 	b := &BufferView{
-		buffer:   buffer,
-		settings: appSettings,
+		buffer:     buf,
+		settings:   appSettings,
+		selections: []*buffer.Selection{buffer.NewSelection(0, 0, 0)},
 	}
 	b.cacheLineCount()
 	b.cacheGutterWidth()
