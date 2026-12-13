@@ -130,13 +130,14 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 			case '\t':
 				syntaxGroup.WriteString(strings.Repeat(" ", cell.Width))
 			case '\n':
-				syntaxGroup.WriteString(" \n")
+				syntaxGroup.WriteString(" ")
 			default:
 				syntaxGroup.Write(cell.Grapheme)
 			}
 		}
 		style := b.settings.Theme.Style(prevStyleOpt)
 		output.WriteString(style.Render(syntaxGroup.String()))
+		output.WriteString("\n")
 	}
 
 	return tea.NewView(output.String())
