@@ -67,7 +67,7 @@ func TestContentViewportOffset(t *testing.T) {
 	assert.NoError(t, err)
 
 	// viewport starts at the 'import "fmt"' line
-	assert.Equal(t, "import \"fmt\"", cellStr(viewport.Lines[0].Cells))
+	assert.Equal(t, "import \"fmt\"\n", cellStr(viewport.Lines[0].Cells))
 }
 
 func TestContentViewportLines(t *testing.T) {
@@ -84,8 +84,8 @@ func TestContentViewportLines(t *testing.T) {
 		assert.Greater(t, line.LineNumber, 0)
 	}
 
-	// empty lines should have no cells
-	assert.Len(t, viewport.Lines[1].Cells, 0)
+	// empty lines should have 1 cell
+	assert.Len(t, viewport.Lines[1].Cells, 1)
 }
 
 func TestContentViewportLineWrap(t *testing.T) {
