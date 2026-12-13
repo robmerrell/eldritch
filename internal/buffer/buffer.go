@@ -218,7 +218,7 @@ func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error
 			lines = append(lines, ViewportLine{
 				LineNumber:     lineNum,
 				ContinuingWrap: continuingWrap,
-				Cells:          cells[prevIndex:i],
+				Cells:          cells[prevIndex : i+1],
 			})
 
 			lineNum += 1

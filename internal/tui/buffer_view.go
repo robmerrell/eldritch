@@ -114,6 +114,7 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 		var syntaxGroup strings.Builder
 		for _, cell := range line.Cells {
 			styleOpt := themes.StyleOpt{Capture: cell.Capture}
+			b.applySelectionStyles(&styleOpt, cell.StartOffset)
 
 			// if the capture is changing flush all contents
 			if styleOpt != prevStyleOpt {
@@ -125,15 +126,17 @@ func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 				prevStyleOpt = styleOpt
 			}
 
-			if cell.Grapheme[0] == '\t' {
+			switch cell.Grapheme[0] {
+			case '\t':
 				syntaxGroup.WriteString(strings.Repeat(" ", cell.Width))
-			} else {
+			case '\n':
+				syntaxGroup.WriteString(" \n")
+			default:
 				syntaxGroup.Write(cell.Grapheme)
 			}
 		}
 		style := b.settings.Theme.Style(prevStyleOpt)
 		output.WriteString(style.Render(syntaxGroup.String()))
-		output.WriteString(" \n")
 	}
 
 	return tea.NewView(output.String())
@@ -155,6 +158,22 @@ func (b *BufferView) cacheLineCount() {
 	b.cachedLineCount = b.buffer.CountNewlines()
 }
 
+func (b *BufferView) applySelectionStyles(styleOpt *themes.StyleOpt, offset int) {
+	for _, selection := range b.selections {
+		if offset == selection.HeadOffset {
+			styleOpt.SelectionHead = true
+			return
+		}
+
+		start := min(selection.AnchorOffset, selection.HeadOffset)
+		end := max(selection.AnchorOffset, selection.HeadOffset)
+		if offset >= start && offset <= end {
+			styleOpt.SelectionTail = true
+			return
+		}
+	}
+}
+
 func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case messages.UpdateSizeMsg:
@@ -169,7 +188,7 @@ func NewBufferView(buf *buffer.Buffer, appSettings *settings.Settings) *BufferVi
 	b := &BufferView{
 		buffer:     buf,
 		settings:   appSettings,
-		selections: []*buffer.Selection{buffer.NewSelection(0, 0, 0)},
+		selections: []*buffer.Selection{buffer.NewSelection(155, 0, 0)},
 	}
 	b.cacheLineCount()
 	b.cacheGutterWidth()
