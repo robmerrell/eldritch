@@ -66,6 +66,12 @@ type Theme struct {
 
 	Gutter Style
 
+	WhichKey       Style
+	WhichKeyBorder Style
+	WhichKeyTitle  Style
+	WhichKeyKey    Style
+	WhichKeyGroup  Style
+
 	// maps tree-sitter captures to a style
 	captures map[string]Style
 }

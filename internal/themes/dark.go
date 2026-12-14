@@ -33,6 +33,12 @@ func Dark() *Theme {
 		Error:   Style{Underline: lipgloss.Color("#e06474")},
 		Warning: Style{Underline: lipgloss.Color("#d99a5e")},
 
+		WhichKey:       Style{Bg: lipgloss.Color("#1b1f2e"), Fg: text},
+		WhichKeyBorder: Style{Bg: lipgloss.Color("#1b1f2e"), Fg: lipgloss.Color("#3b4261")},
+		WhichKeyTitle:  Style{Bg: lipgloss.Color("#1b1f2e"), Fg: faded},
+		WhichKeyKey:    Style{Bg: lipgloss.Color("#1b1f2e"), Fg: arcane, bold: true},
+		WhichKeyGroup:  Style{Bg: lipgloss.Color("#1b1f2e"), Fg: lantern},
+
 		captures: map[string]Style{
 			"keyword":               {Fg: arcane},
 			"constant":              {Fg: arcane},

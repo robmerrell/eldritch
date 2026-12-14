@@ -19,8 +19,26 @@ var root = KeyNode{
 
 		// leader
 		"space": KeyNode{Name: "", Children: map[string]KeyNode{
+			"b": KeyNode{Name: "Buffer", Children: map[string]KeyNode{
+				"n": KeyNode{Name: "Next", Command: "buffer.next"},
+				"p": KeyNode{Name: "Previous", Command: "buffer.previous"},
+				"s": KeyNode{Name: "Find", Command: "buffer.find"},
+			}},
+
 			"f": KeyNode{Name: "File", Children: map[string]KeyNode{
+				"e": KeyNode{Name: "File Explorer", Command: "file.explore"},
+				"f": KeyNode{Name: "Find File", Command: "file.find"},
 				"w": KeyNode{Name: "Write", Command: "file.write"},
+			}},
+
+			"w": KeyNode{Name: "Window", Children: map[string]KeyNode{
+				"h": KeyNode{Name: "Select Left", Command: "window.select_left"},
+				"j": KeyNode{Name: "Select Down", Command: "window.select_down"},
+				"k": KeyNode{Name: "Select Up", Command: "window.select_up"},
+				"l": KeyNode{Name: "Select Right", Command: "window.select_right"},
+				"s": KeyNode{Name: "H. Split", Command: "window.hsplit"},
+				"v": KeyNode{Name: "V. Split", Command: "window.vsplit"},
+				"q": KeyNode{Name: "Close", Command: "window.close"},
 			}},
 		}},
 	},

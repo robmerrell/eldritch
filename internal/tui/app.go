@@ -75,6 +75,10 @@ func (m *rootModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 
 			// show a menu for child key presses
+			if keyNode.Children != nil {
+				m.editContainer.Update(messages.UpdateKeyNode{Children: keyNode.Children})
+				return m, nil
+			}
 
 			// perform the command
 			m.keyState = nil

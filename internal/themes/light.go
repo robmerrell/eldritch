@@ -30,6 +30,12 @@ func Light() *Theme {
 		Error:   Style{Underline: lipgloss.Color("#b02a3c")},
 		Warning: Style{Underline: lipgloss.Color("#b0611c")},
 
+		WhichKey:       Style{Bg: lipgloss.Color("#ebe6dc"), Fg: ink},
+		WhichKeyBorder: Style{Bg: lipgloss.Color("#ebe6dc"), Fg: lipgloss.Color("#cfc7b8")},
+		WhichKeyTitle:  Style{Bg: lipgloss.Color("#ebe6dc"), Fg: faded},
+		WhichKeyKey:    Style{Bg: lipgloss.Color("#ebe6dc"), Fg: arcane, bold: true},
+		WhichKeyGroup:  Style{Bg: lipgloss.Color("#ebe6dc"), Fg: lantern},
+
 		captures: map[string]Style{
 			"keyword":               {Fg: arcane},
 			"constant":              {Fg: arcane},

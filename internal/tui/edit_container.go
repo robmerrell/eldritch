@@ -2,6 +2,7 @@ package tui
 
 import (
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/robmerrell/eldritch/internal/buffer"
 	"github.com/robmerrell/eldritch/internal/messages"
 	"github.com/robmerrell/eldritch/internal/settings"
@@ -21,6 +22,9 @@ type EditContainer struct {
 
 	width  int
 	height int
+
+	// which key popup
+	whichKey *WhichKey
 }
 
 func (e *EditContainer) Init() tea.Cmd {
@@ -28,7 +32,19 @@ func (e *EditContainer) Init() tea.Cmd {
 }
 
 func (e *EditContainer) View() tea.View {
-	return e.content.View()
+	if e.whichKey.children == nil {
+		return e.content.View()
+	}
+
+	whichKeyX := e.width - lipgloss.Width(e.whichKey.View().Content)
+	whichKeyY := e.height - lipgloss.Height(e.whichKey.View().Content)
+
+	comp := lipgloss.NewCompositor(
+		lipgloss.NewLayer(e.content.View().Content),
+		lipgloss.NewLayer(e.whichKey.View().Content).X(whichKeyX).Y(whichKeyY).Z(1),
+	)
+
+	return tea.NewView(comp.Render())
 }
 
 func (e *EditContainer) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -37,6 +53,9 @@ func (e *EditContainer) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		e.width = msg.Width
 		e.height = msg.Height
 		e.content.Update(msg)
+
+	case messages.UpdateKeyNode:
+		e.whichKey.Update(msg)
 	}
 
 	return e, nil
@@ -46,5 +65,6 @@ func NewEditContainer(initialBuffer *buffer.Buffer, appSettings *settings.Settin
 	return &EditContainer{
 		settings: appSettings,
 		content:  NewBufferView(initialBuffer, appSettings),
+		whichKey: NewWhichKey(appSettings),
 	}
 }
