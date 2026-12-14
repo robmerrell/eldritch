@@ -6,6 +6,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/davecgh/go-spew/spew"
 	"github.com/robmerrell/eldritch/internal/buffer"
+	"github.com/robmerrell/eldritch/internal/input"
 	"github.com/robmerrell/eldritch/internal/messages"
 	"github.com/robmerrell/eldritch/internal/settings"
 	"github.com/robmerrell/eldritch/internal/themes"
@@ -23,6 +24,10 @@ type rootModel struct {
 
 	// global list of open buffers
 	buffers []*buffer.Buffer
+
+	// input handling
+	currentInputMode input.InputMode
+	keyState         *input.KeyState
 }
 
 func (m *rootModel) Init() tea.Cmd {
@@ -58,10 +63,25 @@ func (m *rootModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	// handle keypress events. We only handle state global state transitions in
 	// this module. Everything else is delegated to components.
 	case tea.KeyPressMsg:
-		switch msg.String() {
-		case "ctrl+c":
-			// quit for now
-			return m, tea.Quit
+		if m.currentInputMode == input.InputModeNormal {
+			if m.keyState == nil {
+				m.keyState = input.NewKeyState()
+			}
+
+			keyNode := m.keyState.ResolveNormalModeSequence(msg.String())
+			if keyNode == nil {
+				m.keyState = nil
+				return m, nil
+			}
+
+			// show a menu for child key presses
+
+			// perform the command
+			m.keyState = nil
+			switch keyNode.Command {
+			case "app.quit":
+				return m, tea.Quit
+			}
 		}
 	}
 
@@ -88,8 +108,9 @@ func InitApp(fileName *string) (*rootModel, error) {
 	}
 
 	return &rootModel{
-		buffers:       []*buffer.Buffer{startBuffer},
-		editContainer: NewEditContainer(startBuffer, appSettings),
-		settings:      appSettings,
+		buffers:          []*buffer.Buffer{startBuffer},
+		editContainer:    NewEditContainer(startBuffer, appSettings),
+		settings:         appSettings,
+		currentInputMode: input.InputModeNormal,
 	}, nil
 }

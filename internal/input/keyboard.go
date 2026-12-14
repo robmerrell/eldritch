@@ -1,22 +1,26 @@
 package input
 
 type KeyNode struct {
-	name string
-	desc string
+	Name string
+	Desc string
 
 	// command to execute or children menu to show. The children should
 	// take precedence.
-	command  string
-	children map[string]KeyNode
+	Command  string
+	Children map[string]KeyNode
 }
 
 var root = KeyNode{
-	children: map[string]KeyNode{
-		"l": KeyNode{command: "shiftSelectionForward"},
+	Children: map[string]KeyNode{
+		"ctrl+c": KeyNode{Command: "app.quit"},
 
-		"space": KeyNode{name: "", children: map[string]KeyNode{
-			"f": KeyNode{name: "File", children: map[string]KeyNode{
-				"w": KeyNode{name: "Write", command: "file.write"},
+		// selections
+		"l": KeyNode{Command: "selection.shiftForward"},
+
+		// leader
+		"space": KeyNode{Name: "", Children: map[string]KeyNode{
+			"f": KeyNode{Name: "File", Children: map[string]KeyNode{
+				"w": KeyNode{Name: "Write", Command: "file.write"},
 			}},
 		}},
 	},
@@ -55,7 +59,7 @@ func (k *KeyState) ResolveNormalModeSequence(key string) *KeyNode {
 
 	children := k.currentChildren
 	if children == nil {
-		children = root.children
+		children = root.Children
 	}
 
 	node, found := children[key]
@@ -63,6 +67,6 @@ func (k *KeyState) ResolveNormalModeSequence(key string) *KeyNode {
 		return nil
 	}
 
-	k.currentChildren = node.children
+	k.currentChildren = node.Children
 	return &node
 }

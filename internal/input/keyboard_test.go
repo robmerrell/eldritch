@@ -25,7 +25,7 @@ func TestResolveNormalModePrefix(t *testing.T) {
 func TestResolveNormalModeRootAction(t *testing.T) {
 	k := NewKeyState()
 	node := k.ResolveNormalModeSequence("l")
-	assert.Equal(t, "shiftSelectionForward", node.command)
+	assert.Equal(t, "selection.shiftForward", node.Command)
 
 	// not found
 	k = NewKeyState()
@@ -39,8 +39,8 @@ func TestResolveNormalModeNestedAction(t *testing.T) {
 	assert.NotNil(t, node)
 
 	node = k.ResolveNormalModeSequence("f")
-	assert.Equal(t, "File", node.name)
+	assert.Equal(t, "File", node.Name)
 
 	node = k.ResolveNormalModeSequence("w")
-	assert.Equal(t, "file.write", node.command)
+	assert.Equal(t, "file.write", node.Command)
 }
