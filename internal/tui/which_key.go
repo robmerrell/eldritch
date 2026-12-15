@@ -15,6 +15,7 @@ import (
 type WhichKey struct {
 	settings *settings.Settings
 	children map[string]input.KeyNode
+	title    string
 }
 
 func (w *WhichKey) Init() tea.Cmd {
@@ -37,8 +38,7 @@ func (w *WhichKey) View() tea.View {
 		Padding(0, 2)
 
 	var keyHints strings.Builder
-	keyHints.WriteString("\n")
-	for _, key := range slices.Sorted(maps.Keys(w.children)) {
+	for i, key := range slices.Sorted(maps.Keys(w.children)) {
 		node := w.children[key]
 
 		var nodeName string
@@ -50,10 +50,13 @@ func (w *WhichKey) View() tea.View {
 
 		keyHint := lipgloss.JoinHorizontal(lipgloss.Top, keyStyle.Render(key), nodeName)
 		keyHints.WriteString(keyHint)
-		keyHints.WriteString("\n")
+
+		if i < len(w.children)-1 {
+			keyHints.WriteString("\n")
+		}
 	}
 
-	box := w.renderBox(keyHints.String(), "File")
+	box := w.renderBox(keyHints.String(), w.title)
 	return tea.NewView(box)
 }
 
@@ -101,6 +104,7 @@ func (w *WhichKey) renderBox(contents, title string) string {
 func (w *WhichKey) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case messages.UpdateKeyNode:
+		w.title = msg.Title
 		w.children = msg.Children
 	}
 

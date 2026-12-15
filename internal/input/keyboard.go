@@ -18,7 +18,7 @@ var root = KeyNode{
 		"l": KeyNode{Command: "selection.shiftForward"},
 
 		// leader
-		"space": KeyNode{Name: "", Children: map[string]KeyNode{
+		"space": KeyNode{Name: "Space", Children: map[string]KeyNode{
 			"b": KeyNode{Name: "Buffer", Children: map[string]KeyNode{
 				"n": KeyNode{Name: "Next", Command: "buffer.next"},
 				"p": KeyNode{Name: "Previous", Command: "buffer.previous"},
