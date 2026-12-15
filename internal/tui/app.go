@@ -70,7 +70,7 @@ func (m *rootModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 			keyNode := m.keyState.ResolveNormalModeSequence(msg.String())
 			if keyNode == nil {
-				m.keyState = nil
+				m.resetKeyState()
 				return m, nil
 			}
 
@@ -81,7 +81,7 @@ func (m *rootModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 
 			// perform the command
-			m.keyState = nil
+			m.resetKeyState()
 			switch keyNode.Command {
 			case "app.quit":
 				return m, tea.Quit
@@ -90,6 +90,11 @@ func (m *rootModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 
 	return m, nil
+}
+
+func (m *rootModel) resetKeyState() {
+	m.keyState = nil
+	m.editContainer.Update(messages.UpdateKeyNode{Children: nil})
 }
 
 func InitApp(fileName *string) (*rootModel, error) {
