@@ -20,25 +20,41 @@ var root = KeyNode{
 		// leader
 		"space": KeyNode{Name: "Space", Children: map[string]KeyNode{
 			"b": KeyNode{Name: "Buffer", Children: map[string]KeyNode{
-				"n": KeyNode{Name: "Next", Command: "buffer.next"},
-				"p": KeyNode{Name: "Previous", Command: "buffer.previous"},
-				"s": KeyNode{Name: "Find", Command: "buffer.find"},
+				"n": KeyNode{Name: "Next Buffer", Command: "not_implemented"},
+				"p": KeyNode{Name: "Previous Buffer", Command: "not_implemented"},
+				"s": KeyNode{Name: "Find Buffer", Command: "not_implemented"},
 			}},
 
 			"f": KeyNode{Name: "File", Children: map[string]KeyNode{
-				"e": KeyNode{Name: "File Explorer", Command: "file.explore"},
-				"f": KeyNode{Name: "Find File", Command: "file.find"},
-				"w": KeyNode{Name: "Write", Command: "file.write"},
+				"e": KeyNode{Name: "File Explorer", Command: "not_implemented"},
+				"f": KeyNode{Name: "Find File", Command: "not_implemented"},
+				"w": KeyNode{Name: "Write File", Command: "not_implemented"},
+			}},
+
+			"s": KeyNode{Name: "Surround", Children: map[string]KeyNode{
+				"'":  KeyNode{Name: "'..'", Command: "not_implemented"},
+				"\"": KeyNode{Name: "\"..\"", Command: "not_implemented"},
+				"(":  KeyNode{Name: "(..)", Command: "not_implemented"},
+				"<":  KeyNode{Name: "(..)", Command: "not_implemented"},
+			}},
+
+			"t": KeyNode{Name: "Tests", Children: map[string]KeyNode{
+				"r": KeyNode{Name: "Run Test", Command: "not_implemented"},
+				"p": KeyNode{Name: "Run Previous Test", Command: "not_implemented"},
 			}},
 
 			"w": KeyNode{Name: "Window", Children: map[string]KeyNode{
-				"h": KeyNode{Name: "Select Left", Command: "window.select_left"},
-				"j": KeyNode{Name: "Select Down", Command: "window.select_down"},
-				"k": KeyNode{Name: "Select Up", Command: "window.select_up"},
-				"l": KeyNode{Name: "Select Right", Command: "window.select_right"},
-				"s": KeyNode{Name: "H. Split", Command: "window.hsplit"},
-				"v": KeyNode{Name: "V. Split", Command: "window.vsplit"},
-				"q": KeyNode{Name: "Close", Command: "window.close"},
+				"1": KeyNode{Name: "Window 1", Command: "not_implemented"},
+				"2": KeyNode{Name: "Window 2", Command: "not_implemented"},
+				"3": KeyNode{Name: "Window 3", Command: "not_implemented"},
+				"4": KeyNode{Name: "Window 4", Command: "not_implemented"},
+				"h": KeyNode{Name: "Select Left", Command: "not_implemented"},
+				"j": KeyNode{Name: "Select Down", Command: "not_implemented"},
+				"k": KeyNode{Name: "Select Up", Command: "not_implemented"},
+				"l": KeyNode{Name: "Select Right", Command: "not_implemented"},
+				"s": KeyNode{Name: "Horiztonal Split", Command: "not_implemented"},
+				"v": KeyNode{Name: "Vertical Split", Command: "not_implemented"},
+				"q": KeyNode{Name: "Close", Command: "not_implemented"},
 			}},
 		}},
 	},
