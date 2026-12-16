@@ -36,7 +36,23 @@ func TestResolveNormalModePrefix(t *testing.T) {
 	assert.Equal(t, []string{"1", "2"}, k.prefixKeys)
 }
 
-// func
+func TestPrefix(t *testing.T) {
+	k := NewKeyState()
+	k.ResolveNormalModeSequence("1")
+	k.ResolveNormalModeSequence("2")
+	k.ResolveNormalModeSequence("3")
+	prefix, found := k.Prefix()
+	assert.True(t, found)
+	assert.Equal(t, 123, prefix)
+
+	k = NewKeyState()
+	k.ResolveNormalModeSequence("a")
+	k.ResolveNormalModeSequence("2")
+	k.ResolveNormalModeSequence("3")
+	prefix, found = k.Prefix()
+	assert.False(t, found)
+	assert.Equal(t, 0, prefix)
+}
 
 func TestResolveNormalModeRootAction(t *testing.T) {
 	k := NewKeyState()

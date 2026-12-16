@@ -1,5 +1,10 @@
 package input
 
+import (
+	"strconv"
+	"strings"
+)
+
 type KeyNode struct {
 	Name string
 	Desc string
@@ -76,16 +81,32 @@ func NewKeyState() *KeyState {
 	return &KeyState{prefixKeys: []string{}, sequence: []string{}}
 }
 
-// isAsciiDigit returns if the key is positive ascii digit.
-func isPositiveDigit(key string) bool {
-	return len(key) == 1 && key[0] >= '1' && key[0] <= '9'
+// Prefix returns the prefixKeys as an integer and a bool signalling if a prefix was present or not.
+func (k *KeyState) Prefix() (int, bool) {
+	if len(k.prefixKeys) == 0 {
+		return 0, false
+	}
+
+	joined := strings.Join(k.prefixKeys, "")
+	num, err := strconv.Atoi(joined)
+	if err != nil {
+		return 0, false
+	}
+
+	return num, true
+}
+
+func isAsciiDigit(key string) bool {
+	return len(key) == 1 && key[0] >= '0' && key[0] <= '9'
 }
 
 // ResolveNormalModeSequence takes a key and returns a node. If the node returns
 // children then render a menu, if not then perform the command.
 func (k *KeyState) ResolveNormalModeSequence(key string) *KeyNode {
 	// accumulate digits
-	if (len(k.sequence) == 0 || isPositiveDigit(k.sequence[0])) && isPositiveDigit(key) {
+	leadingZero := key == "0" && len(k.prefixKeys) == 0
+	leadingNum := len(k.sequence) == 0 || isAsciiDigit(k.sequence[0])
+	if isAsciiDigit(key) && !leadingZero && leadingNum {
 		k.prefixKeys = append(k.prefixKeys, key)
 	}
 
