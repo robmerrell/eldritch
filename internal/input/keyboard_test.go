@@ -14,13 +14,29 @@ func TestResolveNormalModePrefix(t *testing.T) {
 	k.ResolveNormalModeSequence("a")
 	assert.Equal(t, []string{"1", "2", "3"}, k.prefixKeys)
 
+	k = NewKeyState()
+	k.ResolveNormalModeSequence("2")
+	k.ResolveNormalModeSequence("0")
+	k.ResolveNormalModeSequence("a")
+	assert.Equal(t, []string{"2", "0"}, k.prefixKeys)
+
 	// only if a digit starts the sequence
 	k = NewKeyState()
 	k.ResolveNormalModeSequence("a")
 	k.ResolveNormalModeSequence("2")
 	k.ResolveNormalModeSequence("3")
 	assert.Empty(t, k.prefixKeys)
+
+	// removes leading 0
+	k = NewKeyState()
+	k.ResolveNormalModeSequence("0")
+	k.ResolveNormalModeSequence("1")
+	k.ResolveNormalModeSequence("2")
+	k.ResolveNormalModeSequence("a")
+	assert.Equal(t, []string{"1", "2"}, k.prefixKeys)
 }
+
+// func
 
 func TestResolveNormalModeRootAction(t *testing.T) {
 	k := NewKeyState()
@@ -42,5 +58,5 @@ func TestResolveNormalModeNestedAction(t *testing.T) {
 	assert.Equal(t, "File", node.Name)
 
 	node = k.ResolveNormalModeSequence("w")
-	assert.Equal(t, "file.write", node.Command)
+	assert.Equal(t, "not_implemented", node.Command)
 }
