@@ -123,6 +123,11 @@ func (p *PieceTree) Contents() ([]byte, error) {
 	return contents.Bytes(), err
 }
 
+// Len returns the entire length of the tree.
+func (p *PieceTree) Len() int {
+	return p.len
+}
+
 // collectContents recurses through the tree and collect contents for all nodes.
 func (p *PieceTree) collectContents(node *node, contents *bytes.Buffer) error {
 	if node != nil {

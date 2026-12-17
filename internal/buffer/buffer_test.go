@@ -48,6 +48,37 @@ func TestContentsForSize(t *testing.T) {
 	assert.Error(t, err)
 }
 
+func TestNextOffset(t *testing.T) {
+	buffer, err := NewBufferWithFile("testdata/file.txt")
+	assert.NoError(t, err)
+	defer buffer.Close()
+
+	// beginning
+	next, err := buffer.NextOffset(0)
+	assert.NoError(t, err)
+	assert.Equal(t, 1, next)
+
+	// middle
+	next, err = buffer.NextOffset(10)
+	assert.NoError(t, err)
+	assert.Equal(t, 11, next)
+
+	// end - 1
+	next, err = buffer.NextOffset(19)
+	assert.NoError(t, err)
+	assert.Equal(t, 20, next)
+
+	// end
+	next, err = buffer.NextOffset(20)
+	assert.NoError(t, err)
+	assert.Equal(t, 20, next)
+
+	// past end
+	next, err = buffer.NextOffset(21)
+	assert.Error(t, err)
+
+}
+
 func cellStr(cells []ViewportCell) string {
 	str := ""
 

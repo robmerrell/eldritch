@@ -267,3 +267,24 @@ func (b *Buffer) contentsForSize(startLine, width, height int) ([]byte, error) {
 func (b *Buffer) CountNewlines() int {
 	return b.contents.CountNewlines()
 }
+
+// NextOffset returns the next grapheme offset after the given offset.
+func (b *Buffer) NextOffset(offset int) (int, error) {
+	if offset < 0 || offset >= b.contents.Len() {
+		return offset, ErrInvalidOffset
+	}
+
+	// use 64 as a guess. I don't think there are bigger than that...
+	contents, err := b.contents.BoundedContents(offset, offset+64)
+	if err != nil {
+		return 0, err
+	}
+
+	char, _, _, _ := uniseg.FirstGraphemeCluster(contents, -1)
+	next := offset + len(char)
+	if next >= b.contents.Len() {
+		return offset, nil
+	}
+
+	return next, nil
+}
