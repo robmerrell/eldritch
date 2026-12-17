@@ -74,5 +74,5 @@ func TestResolveNormalModeNestedAction(t *testing.T) {
 	assert.Equal(t, "File", node.Name)
 
 	node = k.ResolveNormalModeSequence("w")
-	assert.Equal(t, "not_implemented", node.Command)
+	assert.Equal(t, "noop", node.Command)
 }

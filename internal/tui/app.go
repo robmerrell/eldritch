@@ -81,8 +81,12 @@ func (m *rootModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 
 			// perform the command
+			prefix, _ := m.keyState.Prefix()
 			m.resetKeyState()
 			switch keyNode.Command {
+			case "selection.shiftForward":
+				m.editContainer.Update(messages.ActiveBufferViewCmd{Prefix: prefix, Cmd: keyNode.Command})
+
 			case "app.quit":
 				return m, tea.Quit
 			}

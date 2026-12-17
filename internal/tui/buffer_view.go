@@ -180,16 +180,48 @@ func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case messages.UpdateSizeMsg:
 		b.width = msg.Width
 		b.height = msg.Height
+
+	case messages.ActiveBufferViewCmd:
+		switch msg.Cmd {
+		case "selection.shiftForward":
+			b.shiftSelectionsForward(msg.Prefix)
+
+		case "noop":
+
+		}
 	}
 
 	return b, nil
+}
+
+// shiftSelectionsForward moves the selections forward by the prefix amount
+func (b *BufferView) shiftSelectionsForward(prefix int) {
+	// use prefix for how many chars to move forward
+	if prefix == 0 {
+		prefix = 1
+	}
+
+	for _, selection := range b.selections {
+		for i := 0; i < prefix; i++ {
+			offset, err := b.buffer.NextOffset(selection.HeadOffset)
+			if err != nil {
+				return
+			}
+
+			selection.HeadOffset = offset
+			selection.AnchorOffset = offset
+
+			coords := b.buffer.OffsetToCoords(offset)
+			selection.PreferredCol = coords.Col
+		}
+	}
 }
 
 func NewBufferView(buf *buffer.Buffer, appSettings *settings.Settings) *BufferView {
 	b := &BufferView{
 		buffer:     buf,
 		settings:   appSettings,
-		selections: []*buffer.Selection{buffer.NewSelection(155, 0, 0)},
+		selections: []*buffer.Selection{buffer.NewSelection(0, 0, 0)},
 	}
 	b.cacheLineCount()
 	b.cacheGutterWidth()

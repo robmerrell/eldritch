@@ -56,6 +56,9 @@ func (e *EditContainer) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case messages.UpdateKeyNode:
 		e.whichKey.Update(msg)
+
+	case messages.ActiveBufferViewCmd:
+		e.content.Update(msg)
 	}
 
 	return e, nil
