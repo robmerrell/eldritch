@@ -2,6 +2,7 @@ package tui
 
 import (
 	"fmt"
+	"log"
 	"strconv"
 	"strings"
 
@@ -176,6 +177,7 @@ func (b *BufferView) applySelectionStyles(styleOpt *themes.StyleOpt, offset int)
 }
 
 func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	var err error
 	switch msg := msg.(type) {
 	case messages.UpdateSizeMsg:
 		b.width = msg.Width
@@ -184,18 +186,22 @@ func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case messages.ActiveBufferViewCmd:
 		switch msg.Cmd {
 		case "selection.shiftForward":
-			b.shiftSelectionsForward(msg.Prefix)
+			err = b.shiftSelectionsForward(msg.Prefix)
 
 		case "noop":
 
 		}
 	}
 
+	if err != nil {
+		log.Println(err)
+	}
+
 	return b, nil
 }
 
 // shiftSelectionsForward moves the selections forward by the prefix amount
-func (b *BufferView) shiftSelectionsForward(prefix int) {
+func (b *BufferView) shiftSelectionsForward(prefix int) error {
 	// use prefix for how many chars to move forward
 	if prefix == 0 {
 		prefix = 1
@@ -205,7 +211,7 @@ func (b *BufferView) shiftSelectionsForward(prefix int) {
 		for i := 0; i < prefix; i++ {
 			offset, err := b.buffer.NextOffset(selection.HeadOffset)
 			if err != nil {
-				return
+				return err
 			}
 
 			selection.HeadOffset = offset
@@ -215,6 +221,8 @@ func (b *BufferView) shiftSelectionsForward(prefix int) {
 			selection.PreferredCol = coords.Col
 		}
 	}
+
+	return nil
 }
 
 func NewBufferView(buf *buffer.Buffer, appSettings *settings.Settings) *BufferView {
