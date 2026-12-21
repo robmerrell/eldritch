@@ -250,8 +250,8 @@ func (b *BufferView) mergeSelections() {
 
 		// check for overlapping
 		if current.Max() >= next.Min() {
-			newStart := min(current.AnchorOffset, next.AnchorOffset)
-			newEnd := max(current.HeadOffset, next.HeadOffset)
+			newStart := min(current.Min(), next.Min())
+			newEnd := max(current.Max(), next.Max())
 
 			// preserve the "direction" of the selection
 			if current.AnchorOffset <= current.HeadOffset {

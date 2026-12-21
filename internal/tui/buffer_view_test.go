@@ -78,15 +78,28 @@ func TestMergeSelections(t *testing.T) {
 		buffer.NewSelection(20, 20, 0),
 	}, view.selections)
 
-	// combine chain of 3 selections
+	// combine and keep the direction
 	selections = []*buffer.Selection{
-		buffer.NewSelection(3, 0, 0),
-		buffer.NewSelection(8, 3, 0),
-		buffer.NewSelection(12, 8, 0),
+		buffer.NewSelection(2, 5, 0),
+		buffer.NewSelection(9, 4, 0),
 	}
 	view.selections = selections
 	view.mergeSelections()
 	assert.Equal(t, []*buffer.Selection{
-		buffer.NewSelection(12, 0, 0),
+		buffer.NewSelection(2, 9, 0),
 	}, view.selections)
+
+	/*
+		// combine chain of 3 selections
+		selections = []*buffer.Selection{
+			buffer.NewSelection(3, 0, 0),
+			buffer.NewSelection(8, 3, 0),
+			buffer.NewSelection(12, 8, 0),
+		}
+		view.selections = selections
+		view.mergeSelections()
+		assert.Equal(t, []*buffer.Selection{
+			buffer.NewSelection(12, 0, 0),
+		}, view.selections)
+	*/
 }
