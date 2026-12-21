@@ -243,7 +243,8 @@ func (b *BufferView) mergeSelections() {
 			next = b.selections[i+1]
 		}
 
-		if current == nil || next == nil {
+		if next == nil {
+			merged = append(merged, current)
 			break
 		}
 
