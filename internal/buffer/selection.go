@@ -19,3 +19,11 @@ type Selection struct {
 func NewSelection(headOffset, anchorOffset, preferredCol int) *Selection {
 	return &Selection{HeadOffset: headOffset, AnchorOffset: anchorOffset, PreferredCol: preferredCol}
 }
+
+func (s *Selection) Min() int {
+	return min(s.AnchorOffset, s.HeadOffset)
+}
+
+func (s *Selection) Max() int {
+	return max(s.AnchorOffset, s.HeadOffset)
+}

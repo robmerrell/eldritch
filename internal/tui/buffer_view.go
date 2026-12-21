@@ -1,8 +1,10 @@
 package tui
 
 import (
+	"cmp"
 	"fmt"
 	"log"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -223,6 +225,51 @@ func (b *BufferView) shiftSelectionsForward(prefix int) error {
 	}
 
 	return nil
+}
+
+func (b *BufferView) mergeSelections() {
+	// sort by min point in selection
+	slices.SortFunc(b.selections, func(a, b *buffer.Selection) int {
+		return cmp.Compare(a.Min(), b.Min())
+	})
+
+	merged := make([]*buffer.Selection, 0, len(b.selections))
+	var i int
+	for i < len(b.selections) {
+		current := b.selections[i]
+
+		var next *buffer.Selection
+		if i+1 < len(b.selections) {
+			next = b.selections[i+1]
+		}
+
+		if current == nil || next == nil {
+			break
+		}
+
+		// check for overlapping
+		if current.Max() >= next.Min() {
+			newStart := min(current.AnchorOffset, next.AnchorOffset)
+			newEnd := max(current.HeadOffset, next.HeadOffset)
+
+			// preserve the "direction" of the selection
+			if current.AnchorOffset <= current.HeadOffset {
+				current.AnchorOffset = newStart
+				current.HeadOffset = newEnd
+			} else {
+				current.AnchorOffset = newEnd
+				current.HeadOffset = newStart
+			}
+
+			// extra increment for the consumed selection
+			i += 1
+		}
+
+		merged = append(merged, current)
+		i += 1
+	}
+
+	b.selections = merged
 }
 
 func NewBufferView(buf *buffer.Buffer, appSettings *settings.Settings) *BufferView {
