@@ -291,10 +291,10 @@ func (b *Buffer) NextOffset(offset int) (int, error) {
 
 // OffsetToCoords converts a document offset to coordinates.
 func (b *Buffer) OffsetToCoords(offset int) Coords {
-	return b.OffsetToCoords(offset)
+	return b.contents.OffsetToCoords(offset)
 }
 
 // OffsetToCoords converts a document offset to coordinates.
 func (b *Buffer) CoordsToOffset(coords Coords) (int, error) {
-	return b.CoordsToOffset(coords)
+	return b.contents.CoordsToOffset(coords)
 }

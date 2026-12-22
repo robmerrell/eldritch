@@ -224,6 +224,7 @@ func (b *BufferView) shiftSelectionsForward(prefix int) error {
 		}
 	}
 
+	b.mergeSelections()
 	return nil
 }
 
@@ -234,26 +235,13 @@ func (b *BufferView) mergeSelections() {
 	})
 
 	merged := make([]*buffer.Selection, 0, len(b.selections))
-	var i int
-	for i < len(b.selections) {
-		current := b.selections[i]
-
-		var next *buffer.Selection
-		if i+1 < len(b.selections) {
-			next = b.selections[i+1]
-		}
-
-		if next == nil {
-			merged = append(merged, current)
-			break
-		}
-
-		// check for overlapping
+	current := b.selections[0]
+	for _, next := range b.selections[1:] {
 		if current.Max() >= next.Min() {
 			newStart := min(current.Min(), next.Min())
 			newEnd := max(current.Max(), next.Max())
 
-			// preserve the "direction" of the selection
+			// preserve the direction of the selection
 			if current.AnchorOffset <= current.HeadOffset {
 				current.AnchorOffset = newStart
 				current.HeadOffset = newEnd
@@ -261,23 +249,25 @@ func (b *BufferView) mergeSelections() {
 				current.AnchorOffset = newEnd
 				current.HeadOffset = newStart
 			}
-
-			// extra increment for the consumed selection
-			i += 1
+		} else {
+			merged = append(merged, current)
+			current = next
 		}
 
-		merged = append(merged, current)
-		i += 1
 	}
 
+	merged = append(merged, current)
 	b.selections = merged
 }
 
 func NewBufferView(buf *buffer.Buffer, appSettings *settings.Settings) *BufferView {
 	b := &BufferView{
-		buffer:     buf,
-		settings:   appSettings,
-		selections: []*buffer.Selection{buffer.NewSelection(0, 0, 0)},
+		buffer:   buf,
+		settings: appSettings,
+		selections: []*buffer.Selection{
+			buffer.NewSelection(0, 0, 0),
+			buffer.NewSelection(20, 20, 0),
+		},
 	}
 	b.cacheLineCount()
 	b.cacheGutterWidth()
