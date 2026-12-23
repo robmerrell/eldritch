@@ -21,6 +21,7 @@ var root = KeyNode{
 
 		// selections
 		"l": KeyNode{Command: "selection.shiftForward"},
+		"L": KeyNode{Command: "selection.extendForward"},
 
 		// leader
 		"space": KeyNode{Name: "Space", Children: map[string]KeyNode{

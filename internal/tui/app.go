@@ -86,6 +86,8 @@ func (m *rootModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			switch keyNode.Command {
 			case "selection.shiftForward":
 				m.editContainer.Update(messages.ActiveBufferViewCmd{Prefix: prefix, Cmd: keyNode.Command})
+			case "selection.extendForward":
+				m.editContainer.Update(messages.ActiveBufferViewCmd{Prefix: prefix, Cmd: keyNode.Command})
 
 			case "app.quit":
 				return m, tea.Quit

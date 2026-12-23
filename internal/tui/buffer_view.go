@@ -188,7 +188,9 @@ func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case messages.ActiveBufferViewCmd:
 		switch msg.Cmd {
 		case "selection.shiftForward":
-			err = b.shiftSelectionsForward(msg.Prefix)
+			err = b.shiftSelectionsForward(msg.Prefix, false)
+		case "selection.extendForward":
+			err = b.shiftSelectionsForward(msg.Prefix, true)
 
 		case "noop":
 
@@ -203,7 +205,7 @@ func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 // shiftSelectionsForward moves the selections forward by the prefix amount
-func (b *BufferView) shiftSelectionsForward(prefix int) error {
+func (b *BufferView) shiftSelectionsForward(prefix int, extend bool) error {
 	// use prefix for how many chars to move forward
 	if prefix == 0 {
 		prefix = 1
@@ -217,7 +219,9 @@ func (b *BufferView) shiftSelectionsForward(prefix int) error {
 			}
 
 			selection.HeadOffset = offset
-			selection.AnchorOffset = offset
+			if !extend {
+				selection.AnchorOffset = offset
+			}
 
 			coords := b.buffer.OffsetToCoords(offset)
 			selection.PreferredCol = coords.Col
