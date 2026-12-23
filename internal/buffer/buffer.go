@@ -289,6 +289,35 @@ func (b *Buffer) NextOffset(offset int) (int, error) {
 	return next, nil
 }
 
+// PreviousOffset returns the grapheme offset before the given offset.
+func (b *Buffer) PreviousOffset(offset int) (int, error) {
+	if offset < 0 || offset >= b.contents.Len() {
+		return offset, ErrInvalidOffset
+	}
+
+	// use 64 as a guess. I don't think there are bigger than that...
+	contents, err := b.contents.BoundedContents(offset-64, offset)
+	if err != nil {
+		return 0, err
+	}
+
+	state := -1
+	chars := make([][]byte, 0, 64)
+	for len(contents) > 0 {
+		var char []byte
+		char, contents, _, state = uniseg.FirstGraphemeCluster(contents, state)
+		chars = append(chars, char)
+	}
+
+	if len(chars) == 0 {
+		return 0, nil
+	}
+
+	last := chars[len(chars)-1]
+	prev := offset - len(last)
+	return prev, nil
+}
+
 // OffsetToCoords converts a document offset to coordinates.
 func (b *Buffer) OffsetToCoords(offset int) Coords {
 	return b.contents.OffsetToCoords(offset)

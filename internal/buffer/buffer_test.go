@@ -79,6 +79,32 @@ func TestNextOffset(t *testing.T) {
 
 }
 
+func TestPreviousOffset(t *testing.T) {
+	buffer, err := NewBufferWithFile("testdata/file.txt")
+	assert.NoError(t, err)
+	defer buffer.Close()
+
+	// end
+	prev, err := buffer.PreviousOffset(20)
+	assert.NoError(t, err)
+	assert.Equal(t, 19, prev)
+
+	// beginning
+	prev, err = buffer.PreviousOffset(0)
+	assert.NoError(t, err)
+	assert.Equal(t, 0, prev)
+
+	// beginning + 1
+	prev, err = buffer.PreviousOffset(1)
+	assert.NoError(t, err)
+	assert.Equal(t, 0, prev)
+
+	// middle
+	prev, err = buffer.PreviousOffset(10)
+	assert.NoError(t, err)
+	assert.Equal(t, 9, prev)
+}
+
 func cellStr(cells []ViewportCell) string {
 	str := ""
 
