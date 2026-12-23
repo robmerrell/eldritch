@@ -11,6 +11,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/robmerrell/eldritch/internal/buffer"
+	"github.com/robmerrell/eldritch/internal/commands"
 	"github.com/robmerrell/eldritch/internal/messages"
 	"github.com/robmerrell/eldritch/internal/settings"
 	"github.com/robmerrell/eldritch/internal/themes"
@@ -187,12 +188,12 @@ func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case messages.ActiveBufferViewCmd:
 		switch msg.Cmd {
-		case "selection.shiftForward":
+		case commands.SelectionShiftForward:
 			err = b.shiftSelectionsForward(msg.Prefix, false)
-		case "selection.extendForward":
+		case commands.SelectionExtendForward:
 			err = b.shiftSelectionsForward(msg.Prefix, true)
 
-		case "noop":
+		case commands.None:
 
 		}
 	}

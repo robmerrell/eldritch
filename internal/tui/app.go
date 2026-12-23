@@ -6,6 +6,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/davecgh/go-spew/spew"
 	"github.com/robmerrell/eldritch/internal/buffer"
+	"github.com/robmerrell/eldritch/internal/commands"
 	"github.com/robmerrell/eldritch/internal/input"
 	"github.com/robmerrell/eldritch/internal/messages"
 	"github.com/robmerrell/eldritch/internal/settings"
@@ -84,13 +85,11 @@ func (m *rootModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			prefix, _ := m.keyState.Prefix()
 			m.resetKeyState()
 			switch keyNode.Command {
-			case "selection.shiftForward":
-				m.editContainer.Update(messages.ActiveBufferViewCmd{Prefix: prefix, Cmd: keyNode.Command})
-			case "selection.extendForward":
-				m.editContainer.Update(messages.ActiveBufferViewCmd{Prefix: prefix, Cmd: keyNode.Command})
-
-			case "app.quit":
+			case commands.AppQuit:
 				return m, tea.Quit
+
+			default:
+				m.editContainer.Update(messages.ActiveBufferViewCmd{Prefix: prefix, Cmd: keyNode.Command})
 			}
 		}
 	}

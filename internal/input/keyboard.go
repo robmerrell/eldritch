@@ -3,6 +3,8 @@ package input
 import (
 	"strconv"
 	"strings"
+
+	"github.com/robmerrell/eldritch/internal/commands"
 )
 
 type KeyNode struct {
@@ -11,56 +13,56 @@ type KeyNode struct {
 
 	// command to execute or children menu to show. The children should
 	// take precedence.
-	Command  string
+	Command  commands.Command
 	Children map[string]KeyNode
 }
 
 var root = KeyNode{
 	Children: map[string]KeyNode{
-		"ctrl+c": KeyNode{Command: "app.quit"},
+		"ctrl+c": KeyNode{Command: commands.AppQuit},
 
 		// selections
-		"l": KeyNode{Command: "selection.shiftForward"},
-		"L": KeyNode{Command: "selection.extendForward"},
+		"l": KeyNode{Command: commands.SelectionShiftForward},
+		"L": KeyNode{Command: commands.SelectionExtendForward},
 
 		// leader
 		"space": KeyNode{Name: "Space", Children: map[string]KeyNode{
 			"b": KeyNode{Name: "Buffer", Children: map[string]KeyNode{
-				"n": KeyNode{Name: "Next Buffer", Command: "noop"},
-				"p": KeyNode{Name: "Previous Buffer", Command: "noop"},
-				"s": KeyNode{Name: "Find Buffer", Command: "noop"},
+				"n": KeyNode{Name: "Next Buffer", Command: commands.None},
+				"p": KeyNode{Name: "Previous Buffer", Command: commands.None},
+				"s": KeyNode{Name: "Find Buffer", Command: commands.None},
 			}},
 
 			"f": KeyNode{Name: "File", Children: map[string]KeyNode{
-				"e": KeyNode{Name: "File Explorer", Command: "noop"},
-				"f": KeyNode{Name: "Find File", Command: "noop"},
-				"w": KeyNode{Name: "Write File", Command: "noop"},
+				"e": KeyNode{Name: "File Explorer", Command: commands.None},
+				"f": KeyNode{Name: "Find File", Command: commands.None},
+				"w": KeyNode{Name: "Write File", Command: commands.None},
 			}},
 
 			"s": KeyNode{Name: "Surround", Children: map[string]KeyNode{
-				"'":  KeyNode{Name: "'..'", Command: "noop"},
-				"\"": KeyNode{Name: "\"..\"", Command: "noop"},
-				"(":  KeyNode{Name: "(..)", Command: "noop"},
-				"<":  KeyNode{Name: "(..)", Command: "noop"},
+				"'":  KeyNode{Name: "'..'", Command: commands.None},
+				"\"": KeyNode{Name: "\"..\"", Command: commands.None},
+				"(":  KeyNode{Name: "(..)", Command: commands.None},
+				"<":  KeyNode{Name: "(..)", Command: commands.None},
 			}},
 
 			"t": KeyNode{Name: "Tests", Children: map[string]KeyNode{
-				"r": KeyNode{Name: "Run Test", Command: "noop"},
-				"p": KeyNode{Name: "Run Previous Test", Command: "noop"},
+				"r": KeyNode{Name: "Run Test", Command: commands.None},
+				"p": KeyNode{Name: "Run Previous Test", Command: commands.None},
 			}},
 
 			"w": KeyNode{Name: "Window", Children: map[string]KeyNode{
-				"1": KeyNode{Name: "Window 1", Command: "noop"},
-				"2": KeyNode{Name: "Window 2", Command: "noop"},
-				"3": KeyNode{Name: "Window 3", Command: "noop"},
-				"4": KeyNode{Name: "Window 4", Command: "noop"},
-				"h": KeyNode{Name: "Select Left", Command: "noop"},
-				"j": KeyNode{Name: "Select Down", Command: "noop"},
-				"k": KeyNode{Name: "Select Up", Command: "noop"},
-				"l": KeyNode{Name: "Select Right", Command: "noop"},
-				"s": KeyNode{Name: "Horiztonal Split", Command: "noop"},
-				"v": KeyNode{Name: "Vertical Split", Command: "noop"},
-				"q": KeyNode{Name: "Close", Command: "noop"},
+				"1": KeyNode{Name: "Window 1", Command: commands.None},
+				"2": KeyNode{Name: "Window 2", Command: commands.None},
+				"3": KeyNode{Name: "Window 3", Command: commands.None},
+				"4": KeyNode{Name: "Window 4", Command: commands.None},
+				"h": KeyNode{Name: "Select Left", Command: commands.None},
+				"j": KeyNode{Name: "Select Down", Command: commands.None},
+				"k": KeyNode{Name: "Select Up", Command: commands.None},
+				"l": KeyNode{Name: "Select Right", Command: commands.None},
+				"s": KeyNode{Name: "Horiztonal Split", Command: commands.None},
+				"v": KeyNode{Name: "Vertical Split", Command: commands.None},
+				"q": KeyNode{Name: "Close", Command: commands.None},
 			}},
 		}},
 	},
