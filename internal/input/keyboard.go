@@ -22,6 +22,8 @@ var root = KeyNode{
 		"ctrl+c": KeyNode{Command: commands.AppQuit},
 
 		// selections
+		"h": KeyNode{Command: commands.SelectionShiftBackward},
+		"H": KeyNode{Command: commands.SelectionExtendBackward},
 		"l": KeyNode{Command: commands.SelectionShiftForward},
 		"L": KeyNode{Command: commands.SelectionExtendForward},
 

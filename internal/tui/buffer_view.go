@@ -192,6 +192,10 @@ func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			err = b.shiftSelectionsForward(msg.Prefix, false)
 		case commands.SelectionExtendForward:
 			err = b.shiftSelectionsForward(msg.Prefix, true)
+		case commands.SelectionShiftBackward:
+			err = b.shiftSelectionsBackward(msg.Prefix, false)
+		case commands.SelectionExtendBackward:
+			err = b.shiftSelectionsBackward(msg.Prefix, true)
 
 		case commands.None:
 
@@ -215,6 +219,34 @@ func (b *BufferView) shiftSelectionsForward(prefix int, extend bool) error {
 	for _, selection := range b.selections {
 		for i := 0; i < prefix; i++ {
 			offset, err := b.buffer.NextOffset(selection.HeadOffset)
+			if err != nil {
+				return err
+			}
+
+			selection.HeadOffset = offset
+			if !extend {
+				selection.AnchorOffset = offset
+			}
+
+			coords := b.buffer.OffsetToCoords(offset)
+			selection.PreferredCol = coords.Col
+		}
+	}
+
+	b.mergeSelections()
+	return nil
+}
+
+// shiftSelectionsForward moves the selections forward by the prefix amount
+func (b *BufferView) shiftSelectionsBackward(prefix int, extend bool) error {
+	// use prefix for how many chars to move forward
+	if prefix == 0 {
+		prefix = 1
+	}
+
+	for _, selection := range b.selections {
+		for i := 0; i < prefix; i++ {
+			offset, err := b.buffer.PreviousOffset(selection.HeadOffset)
 			if err != nil {
 				return err
 			}

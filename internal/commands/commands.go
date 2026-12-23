@@ -11,4 +11,6 @@ const (
 	// selections
 	SelectionShiftForward
 	SelectionExtendForward
+	SelectionShiftBackward
+	SelectionExtendBackward
 )

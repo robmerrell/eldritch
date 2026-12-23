@@ -3,6 +3,7 @@ package input
 import (
 	"testing"
 
+	"github.com/robmerrell/eldritch/internal/commands"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -57,7 +58,7 @@ func TestPrefix(t *testing.T) {
 func TestResolveNormalModeRootAction(t *testing.T) {
 	k := NewKeyState()
 	node := k.ResolveNormalModeSequence("l")
-	assert.Equal(t, "selection.shiftForward", node.Command)
+	assert.Equal(t, commands.SelectionShiftForward, node.Command)
 
 	// not found
 	k = NewKeyState()
@@ -74,5 +75,5 @@ func TestResolveNormalModeNestedAction(t *testing.T) {
 	assert.Equal(t, "File", node.Name)
 
 	node = k.ResolveNormalModeSequence("w")
-	assert.Equal(t, "noop", node.Command)
+	assert.Equal(t, commands.None, node.Command)
 }
