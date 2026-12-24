@@ -13,4 +13,6 @@ const (
 	SelectionExtendForward
 	SelectionShiftBackward
 	SelectionExtendBackward
+	SelectionShiftDown
+	SelectionExtendDown
 )

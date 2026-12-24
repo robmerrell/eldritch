@@ -196,6 +196,10 @@ func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			err = b.shiftSelectionsBackward(msg.Prefix, false)
 		case commands.SelectionExtendBackward:
 			err = b.shiftSelectionsBackward(msg.Prefix, true)
+		case commands.SelectionShiftDown:
+			err = b.shiftSelectionsDown(msg.Prefix, false)
+		case commands.SelectionExtendDown:
+			err = b.shiftSelectionsDown(msg.Prefix, true)
 
 		case commands.None:
 
@@ -239,7 +243,7 @@ func (b *BufferView) shiftSelectionsForward(prefix int, extend bool) error {
 
 // shiftSelectionsForward moves the selections forward by the prefix amount
 func (b *BufferView) shiftSelectionsBackward(prefix int, extend bool) error {
-	// use prefix for how many chars to move forward
+	// use prefix for how many chars to move back
 	if prefix == 0 {
 		prefix = 1
 	}
@@ -258,6 +262,43 @@ func (b *BufferView) shiftSelectionsBackward(prefix int, extend bool) error {
 
 			coords := b.buffer.OffsetToCoords(offset)
 			selection.PreferredCol = coords.Col
+		}
+	}
+
+	b.mergeSelections()
+	return nil
+}
+
+func (b *BufferView) shiftSelectionsDown(prefix int, extend bool) error {
+	// use prefix for how many chars to move down
+	if prefix == 0 {
+		prefix = 1
+	}
+
+	newlines := b.buffer.CountNewlines()
+
+	for _, selection := range b.selections {
+		coords := b.buffer.OffsetToCoords(selection.HeadOffset)
+
+		if coords.Line+prefix > newlines {
+			continue
+		}
+
+		newLen, err := b.buffer.LineLen(coords.Line + prefix)
+		if err != nil {
+			return err
+		}
+
+		coords.Line += prefix
+		coords.Col = min(newLen, selection.PreferredCol)
+		newOffset, err := b.buffer.CoordsToOffset(coords)
+		if err != nil {
+			return err
+		}
+
+		selection.HeadOffset = newOffset
+		if !extend {
+			selection.AnchorOffset = newOffset
 		}
 	}
 
@@ -302,8 +343,7 @@ func NewBufferView(buf *buffer.Buffer, appSettings *settings.Settings) *BufferVi
 		buffer:   buf,
 		settings: appSettings,
 		selections: []*buffer.Selection{
-			buffer.NewSelection(0, 0, 0),
-			buffer.NewSelection(20, 20, 0),
+			buffer.NewSelection(0, 0, 1),
 		},
 	}
 	b.cacheLineCount()
