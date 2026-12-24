@@ -26,6 +26,8 @@ var root = KeyNode{
 		"H": KeyNode{Command: commands.SelectionExtendBackward},
 		"j": KeyNode{Command: commands.SelectionShiftDown},
 		"J": KeyNode{Command: commands.SelectionExtendDown},
+		"k": KeyNode{Command: commands.SelectionShiftUp},
+		"K": KeyNode{Command: commands.SelectionExtendUp},
 		"l": KeyNode{Command: commands.SelectionShiftForward},
 		"L": KeyNode{Command: commands.SelectionExtendForward},
 

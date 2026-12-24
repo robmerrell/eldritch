@@ -200,6 +200,10 @@ func (b *BufferView) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			err = b.shiftSelectionsDown(msg.Prefix, false)
 		case commands.SelectionExtendDown:
 			err = b.shiftSelectionsDown(msg.Prefix, true)
+		case commands.SelectionShiftUp:
+			err = b.shiftSelectionsUp(msg.Prefix, false)
+		case commands.SelectionExtendUp:
+			err = b.shiftSelectionsUp(msg.Prefix, true)
 
 		case commands.None:
 
@@ -290,6 +294,41 @@ func (b *BufferView) shiftSelectionsDown(prefix int, extend bool) error {
 		}
 
 		coords.Line += prefix
+		coords.Col = min(newLen, selection.PreferredCol)
+		newOffset, err := b.buffer.CoordsToOffset(coords)
+		if err != nil {
+			return err
+		}
+
+		selection.HeadOffset = newOffset
+		if !extend {
+			selection.AnchorOffset = newOffset
+		}
+	}
+
+	b.mergeSelections()
+	return nil
+}
+
+func (b *BufferView) shiftSelectionsUp(prefix int, extend bool) error {
+	// use prefix for how many chars to move down
+	if prefix == 0 {
+		prefix = 1
+	}
+
+	for _, selection := range b.selections {
+		coords := b.buffer.OffsetToCoords(selection.HeadOffset)
+
+		if coords.Line-prefix < 1 {
+			continue
+		}
+
+		newLen, err := b.buffer.LineLen(coords.Line - prefix)
+		if err != nil {
+			return err
+		}
+
+		coords.Line -= prefix
 		coords.Col = min(newLen, selection.PreferredCol)
 		newOffset, err := b.buffer.CoordsToOffset(coords)
 		if err != nil {
