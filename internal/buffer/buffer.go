@@ -318,6 +318,33 @@ func (b *Buffer) PreviousOffset(offset int) (int, error) {
 	return prev, nil
 }
 
+// LineLen returns the grapheme count in the line.
+func (b *Buffer) LineLen(line int) (int, error) {
+	start, err := b.contents.CoordsToOffset(Coords{Line: line, Col: 1})
+	if err != nil {
+		return 0, err
+	}
+
+	next, err := b.contents.CoordsToOffset(Coords{Line: line + 1, Col: 1})
+	if err != nil {
+		return 0, err
+	}
+
+	contents, err := b.contents.BoundedContents(start, next)
+	if err != nil {
+		return 0, err
+	}
+
+	state := -1
+	count := 0
+	for len(contents) > 0 {
+		_, contents, _, state = uniseg.FirstGraphemeCluster(contents, state)
+		count += 1
+	}
+
+	return count, nil
+}
+
 // OffsetToCoords converts a document offset to coordinates.
 func (b *Buffer) OffsetToCoords(offset int) Coords {
 	return b.contents.OffsetToCoords(offset)

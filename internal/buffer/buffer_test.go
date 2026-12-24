@@ -105,6 +105,22 @@ func TestPreviousOffset(t *testing.T) {
 	assert.Equal(t, 9, prev)
 }
 
+func TestLineLen(t *testing.T) {
+	buffer, err := NewBufferWithFile("testdata/file.txt")
+	assert.NoError(t, err)
+	defer buffer.Close()
+
+	count, err := buffer.LineLen(1)
+	assert.NoError(t, err)
+	assert.Equal(t, 7, count)
+
+	count, err = buffer.LineLen(0)
+	assert.Error(t, err)
+
+	count, err = buffer.LineLen(10)
+	assert.Error(t, err)
+}
+
 func cellStr(cells []ViewportCell) string {
 	str := ""
 
