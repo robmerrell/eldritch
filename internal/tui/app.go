@@ -121,8 +121,11 @@ func InitApp(fileName *string) (*rootModel, error) {
 		Theme: themes.Light(),
 	}
 
+	debugBuffer := buffer.NewBuffer()
+	debugBuffer.AssignName("*debug*")
+
 	return &rootModel{
-		buffers:          []*buffer.Buffer{startBuffer},
+		buffers:          []*buffer.Buffer{startBuffer, debugBuffer},
 		editContainer:    NewEditContainer(startBuffer, appSettings),
 		settings:         appSettings,
 		currentInputMode: input.InputModeNormal,

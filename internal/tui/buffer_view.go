@@ -87,9 +87,6 @@ func (b *BufferView) renderHeaderline() tea.View {
 	return tea.NewView(content)
 }
 
-// TODO: I need to test this with a bunch of different widths. I suspect I actually
-// need to -1 the width in calculations because I draw a space where the \n is
-
 func (b *BufferView) renderContents(viewport *buffer.Viewport) tea.View {
 	gutterStyle := lipgloss.NewStyle().
 		Foreground(b.settings.Theme.Gutter.Fg).
