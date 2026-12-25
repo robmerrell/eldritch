@@ -305,22 +305,22 @@ func (p *PieceTree) OffsetToCoords(offset int) Coords {
 	lineStart, _ := p.lineStartOffset(p.root, row)
 
 	// TODO: using an offset out of bounds just returns garbage I need some error checking
-	return Coords{Line: row + 1, Col: offset - lineStart + 1}
+	return Coords{Line: row + 1, ByteCol: offset - lineStart + 1}
 }
 
 // CoordsToOffset convert document coordinates to an offset.
 func (p *PieceTree) CoordsToOffset(coords Coords) (int, error) {
-	if coords.Line < 1 || coords.Col < 1 {
-		return 0, fmt.Errorf("Invalid coordinates %d, %d", coords.Line, coords.Col)
+	if coords.Line < 1 || coords.ByteCol < 1 {
+		return 0, fmt.Errorf("Invalid coordinates %d, %d", coords.Line, coords.ByteCol)
 	}
 
 	// coords are 1 based and the tree is 0
 	line := coords.Line - 1
-	col := coords.Col - 1
+	col := coords.ByteCol - 1
 
 	lineStart, ok := p.lineStartOffset(p.root, line)
 	if !ok {
-		return 0, fmt.Errorf("Invalid coordinates %d, %d", coords.Line, coords.Col)
+		return 0, fmt.Errorf("Invalid coordinates %d, %d", coords.Line, coords.ByteCol)
 	}
 
 	lineEnd := p.len
@@ -329,7 +329,7 @@ func (p *PieceTree) CoordsToOffset(coords Coords) (int, error) {
 	}
 
 	if lineStart+col > lineEnd {
-		return 0, fmt.Errorf("Invalid coordinates %d, %d", coords.Line, coords.Col)
+		return 0, fmt.Errorf("Invalid coordinates %d, %d", coords.Line, coords.ByteCol)
 	}
 
 	return lineStart + col, nil

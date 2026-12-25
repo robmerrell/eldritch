@@ -1,27 +1,5 @@
 package buffer
 
-// How selections and positioning work within the buffer:
-//
-// The selection exists on a point and inserting is done before the beginning point
-// of the selection and appending done after the end point.
-//
-// imagine the line of text in a buffer and S representing the selection point on that line:
-// hello world
-//     S
-//
-// The selection x (0 indexed) is 4.
-//
-// If I insert the character "x" at this point we would end up with:
-// hellxo world
-//
-// This also means that the selection can be further ahead on the line than the last character:
-// hello world
-//            S
-//
-// the letter "d" is at x 10, but the selection is at 11. Inserting "x" here would give
-// hello worldx
-//             S
-
 import (
 	"errors"
 	"os"
@@ -34,8 +12,8 @@ import (
 var ErrNotFileBackedBuffer = errors.New("Not a file backed buffer")
 
 type Coords struct {
-	Line int
-	Col  int
+	Line    int
+	ByteCol int // a 1-based byte offset
 }
 
 // Buffer is the backing structure for an editable document.
@@ -153,7 +131,7 @@ type Viewport struct {
 // ContentViewport gets the viewport starting at the offset and the display is
 // width x height
 func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error) {
-	start, err := b.contents.CoordsToOffset(Coords{Line: startLine, Col: 1})
+	start, err := b.contents.CoordsToOffset(Coords{Line: startLine, ByteCol: 1})
 	if err != nil {
 		return nil, err
 	}
@@ -253,7 +231,7 @@ func (b *Buffer) ContentViewport(startLine, width, height int) (*Viewport, error
 // ContentsForSize returns all of the contents for the given width and height starting
 // at a line.
 func (b *Buffer) contentsForSize(startLine, width, height int) ([]byte, error) {
-	start, err := b.contents.CoordsToOffset(Coords{Line: startLine, Col: 1})
+	start, err := b.contents.CoordsToOffset(Coords{Line: startLine, ByteCol: 1})
 	if err != nil {
 		return nil, err
 	}
@@ -320,12 +298,12 @@ func (b *Buffer) PreviousOffset(offset int) (int, error) {
 
 // LineLen returns the grapheme count in the line.
 func (b *Buffer) LineLen(line int) (int, error) {
-	start, err := b.contents.CoordsToOffset(Coords{Line: line, Col: 1})
+	start, err := b.contents.CoordsToOffset(Coords{Line: line, ByteCol: 1})
 	if err != nil {
 		return 0, err
 	}
 
-	next, err := b.contents.CoordsToOffset(Coords{Line: line + 1, Col: 1})
+	next, err := b.contents.CoordsToOffset(Coords{Line: line + 1, ByteCol: 1})
 	if err != nil {
 		return 0, err
 	}

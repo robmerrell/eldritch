@@ -237,7 +237,7 @@ func (b *BufferView) shiftSelectionsForward(prefix int, extend bool) error {
 			}
 
 			coords := b.buffer.OffsetToCoords(offset)
-			selection.PreferredCol = coords.Col
+			selection.PreferredCol = coords.ByteCol
 		}
 	}
 
@@ -265,7 +265,7 @@ func (b *BufferView) shiftSelectionsBackward(prefix int, extend bool) error {
 			}
 
 			coords := b.buffer.OffsetToCoords(offset)
-			selection.PreferredCol = coords.Col
+			selection.PreferredCol = coords.ByteCol
 		}
 	}
 
@@ -294,7 +294,7 @@ func (b *BufferView) shiftSelectionsDown(prefix int, extend bool) error {
 		}
 
 		coords.Line += prefix
-		coords.Col = min(newLen, selection.PreferredCol)
+		coords.ByteCol = min(newLen, selection.PreferredCol)
 		newOffset, err := b.buffer.CoordsToOffset(coords)
 		if err != nil {
 			return err
@@ -329,7 +329,7 @@ func (b *BufferView) shiftSelectionsUp(prefix int, extend bool) error {
 		}
 
 		coords.Line -= prefix
-		coords.Col = min(newLen, selection.PreferredCol)
+		coords.ByteCol = min(newLen, selection.PreferredCol)
 		newOffset, err := b.buffer.CoordsToOffset(coords)
 		if err != nil {
 			return err

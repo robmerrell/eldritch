@@ -301,64 +301,64 @@ func TestOffsetToCoords(t *testing.T) {
 	p := pieceTreeFixture()
 
 	// beginning of document
-	assert.Equal(t, Coords{Line: 1, Col: 1}, p.OffsetToCoords(0))
+	assert.Equal(t, Coords{Line: 1, ByteCol: 1}, p.OffsetToCoords(0))
 
 	// middle of piece
-	assert.Equal(t, Coords{Line: 1, Col: 3}, p.OffsetToCoords(2))
+	assert.Equal(t, Coords{Line: 1, ByteCol: 3}, p.OffsetToCoords(2))
 
 	// newline at the end of a line
-	assert.Equal(t, Coords{Line: 1, Col: 4}, p.OffsetToCoords(3))
+	assert.Equal(t, Coords{Line: 1, ByteCol: 4}, p.OffsetToCoords(3))
 
 	// piece boundary
-	assert.Equal(t, Coords{Line: 2, Col: 1}, p.OffsetToCoords(4))
+	assert.Equal(t, Coords{Line: 2, ByteCol: 1}, p.OffsetToCoords(4))
 
 	// root start
-	assert.Equal(t, Coords{Line: 4, Col: 1}, p.OffsetToCoords(14))
+	assert.Equal(t, Coords{Line: 4, ByteCol: 1}, p.OffsetToCoords(14))
 
 	// right most
-	assert.Equal(t, Coords{Line: 7, Col: 1}, p.OffsetToCoords(28))
+	assert.Equal(t, Coords{Line: 7, ByteCol: 1}, p.OffsetToCoords(28))
 
 	// last empty line
-	assert.Equal(t, Coords{Line: 8, Col: 1}, p.OffsetToCoords(34))
+	assert.Equal(t, Coords{Line: 8, ByteCol: 1}, p.OffsetToCoords(34))
 }
 
 func TestCoordsToOffset(t *testing.T) {
 	p := pieceTreeFixture()
 
 	// beginning of document
-	coords, err := p.CoordsToOffset(Coords{Line: 1, Col: 1})
+	coords, err := p.CoordsToOffset(Coords{Line: 1, ByteCol: 1})
 	assert.Equal(t, 0, coords)
 	assert.NoError(t, err)
 
 	// middle of piece
-	coords, _ = p.CoordsToOffset(Coords{Line: 1, Col: 3})
+	coords, _ = p.CoordsToOffset(Coords{Line: 1, ByteCol: 3})
 	assert.Equal(t, 2, coords)
 
 	// newline at the end of a line
-	coords, _ = p.CoordsToOffset(Coords{Line: 1, Col: 4})
+	coords, _ = p.CoordsToOffset(Coords{Line: 1, ByteCol: 4})
 	assert.Equal(t, 3, coords)
 
 	// piece boundary
-	coords, _ = p.CoordsToOffset(Coords{Line: 2, Col: 1})
+	coords, _ = p.CoordsToOffset(Coords{Line: 2, ByteCol: 1})
 	assert.Equal(t, 4, coords)
 
 	// root start
-	coords, _ = p.CoordsToOffset(Coords{Line: 4, Col: 1})
+	coords, _ = p.CoordsToOffset(Coords{Line: 4, ByteCol: 1})
 	assert.Equal(t, 14, coords)
 
 	// right most
-	coords, _ = p.CoordsToOffset(Coords{Line: 7, Col: 1})
+	coords, _ = p.CoordsToOffset(Coords{Line: 7, ByteCol: 1})
 	assert.Equal(t, 28, coords)
 
 	// last empty line
-	coords, _ = p.CoordsToOffset(Coords{Line: 8, Col: 1})
+	coords, _ = p.CoordsToOffset(Coords{Line: 8, ByteCol: 1})
 	assert.Equal(t, 34, coords)
 
 	// invalid coords
-	_, err = p.CoordsToOffset(Coords{Line: 100, Col: 1})
+	_, err = p.CoordsToOffset(Coords{Line: 100, ByteCol: 1})
 	assert.Error(t, err)
 
-	_, err = p.CoordsToOffset(Coords{Line: 1, Col: 10})
+	_, err = p.CoordsToOffset(Coords{Line: 1, ByteCol: 10})
 	assert.Error(t, err)
 }
 
